@@ -1,0 +1,15 @@
+{
+  "name": "jianglin-cn-data",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "export": "node export-cn.mjs",
+    "build": "node build-cmn-hans.mjs",
+    "sync": "npm run export && npm run build && npm --prefix ../../renderer run make-index-files"
+  },
+  "dependencies": {
+    "pathofexile-dat": "^2.6.0",
+    "pathofexile-dat-schema": "^2.0.0"
+  }
+}

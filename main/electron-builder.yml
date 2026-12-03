@@ -2,8 +2,11 @@ appId: "io.github.jianglin.chajia"
 productName: "降临查价"
 executableName: "JianglinChajia"
 copyright: "Copyright © 2026 降临查价 contributors. Based on Exiled Exchange 2 (MIT)."
-# 国服版不连接上游仓库的自动更新，避免被上游版本覆盖
-publish: null
+# 自动更新仅指向国服 Fork 仓库，不会拉取上游版本
+publish:
+  provider: "github"
+  owner: "FincerDW"
+  repo: "Exiled-Exchange-2-CN"
 npmRebuild: false
 files:
   - "package.json"

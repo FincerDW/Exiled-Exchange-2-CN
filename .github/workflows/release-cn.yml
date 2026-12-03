@@ -1,0 +1,110 @@
+name: Build & Release (降临查价)
+
+on:
+  push:
+    branches:
+      - "cn/jianglin-chajia"
+    tags:
+      - "v*-cn.*"
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+      - "tools/**"
+  pull_request:
+    branches:
+      - "cn/jianglin-chajia"
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "同时发布到 GitHub Releases (Draft)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  verify-and-build-renderer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install renderer dependencies
+        working-directory: ./renderer
+        run: npm ci
+
+      - name: Build binary index files (incl. cmn-Hans)
+        working-directory: ./renderer
+        run: npm run make-index-files
+
+      - name: Lint renderer
+        working-directory: ./renderer
+        run: npm run lint
+
+      - name: Run CN & overlay unit tests
+        working-directory: ./renderer
+        run: npx vitest run specs/Parser/cmn-Hans.test.ts specs/web/price-check/trade/overlay-trade.test.ts specs/web/price-check/filters/overlay-helpers.test.ts specs/Parser/stat-translation.test.ts
+
+      - name: Build renderer
+        working-directory: ./renderer
+        run: npm run build
+
+      - name: Upload renderer dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: renderer-dist
+          path: ./renderer/dist
+          retention-days: 3
+
+  package-windows:
+    needs: verify-and-build-renderer
+    if: github.event_name != 'pull_request'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download renderer dist
+        uses: actions/download-artifact@v4
+        with:
+          name: renderer-dist
+          path: ./renderer/dist
+
+      - name: Install & build main
+        working-directory: ./main
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+
+      - name: Package Windows Installer, Zip & Portable
+        working-directory: ./main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLISH_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.publish_release }}
+        run: |
+          if ($env:PUBLISH_RELEASE -eq "true") {
+            npx electron-builder --win --x64 --publish always
+          } else {
+            npx electron-builder --win --x64 --publish never
+          }
+
+      - name: Upload Windows release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: jianglin-chajia-win-x64
+          path: |
+            ./main/dist/JianglinChajia-Setup-*.exe
+            ./main/dist/JianglinChajia-*-win-x64.zip
+            ./main/dist/JianglinChajia-*.exe
+            ./main/dist/latest.yml
+          retention-days: 14
