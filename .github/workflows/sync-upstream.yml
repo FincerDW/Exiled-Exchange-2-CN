@@ -168,7 +168,7 @@ jobs:
         if: steps.fetch.outputs.has_updates == 'true' && steps.merge.outputs.merged == 'true'
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Verify build, lint, and CN tests
         if: steps.fetch.outputs.has_updates == 'true' && steps.merge.outputs.merged == 'true'
