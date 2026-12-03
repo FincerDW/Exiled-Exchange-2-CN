@@ -95,17 +95,29 @@ jobs:
             echo "data_changed=false" >> "$GITHUB_OUTPUT"
           fi
 
-          # 若上游升级了主版本号（如 0.16.3 -> 0.16.4），自动同步为 <新版本>-cn.1
+          # 若上游升级了主版本号（如 0.16.3 -> 0.16.4），同步更新 main/package.json 与 package-lock.json 为 <新版本>-cn.1
           UPSTREAM_VER="${{ steps.fetch.outputs.upstream_ver }}" node -e '
             const fs = require("fs");
             const pkgPath = "main/package.json";
+            const lockPath = "main/package-lock.json";
             const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
             const up = process.env.UPSTREAM_VER;
             const curBase = String(pkg.version || "").split("-cn")[0];
             if (up && up !== curBase) {
-              pkg.version = `${up}-cn.1`;
+              const nextVer = `${up}-cn.1`;
+              pkg.version = nextVer;
               fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
-              console.log("Bumped version to", pkg.version);
+              if (fs.existsSync(lockPath)) {
+                const lock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
+                lock.name = pkg.name;
+                lock.version = nextVer;
+                if (lock.packages && lock.packages[""]) {
+                  lock.packages[""].name = pkg.name;
+                  lock.packages[""].version = nextVer;
+                }
+                fs.writeFileSync(lockPath, JSON.stringify(lock, null, 2) + "\n");
+              }
+              console.log("Bumped version to", nextVer);
             }
           '
 
