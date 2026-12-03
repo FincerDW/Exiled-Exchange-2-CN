@@ -7,7 +7,10 @@ import { AppConfig } from "@/web/Config";
 
 export function magicBasetype(name: string) {
   let separator = " ";
-  if (AppConfig().language === "cmn-Hant") {
+  if (
+    AppConfig().language === "cmn-Hant" ||
+    AppConfig().language === "cmn-Hans"
+  ) {
     separator = /[\u4e00-\u9fa5]/.test(name) ? "" : " ";
   }
   const words = name.split(separator);

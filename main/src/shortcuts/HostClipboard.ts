@@ -108,9 +108,12 @@ export class HostClipboard {
 }
 
 function isPoeItem(text: string) {
-  return LANGUAGE_DETECTOR.find(
-    ({ firstLine, uncutSkillGemLine }) =>
-      text.startsWith(firstLine) || text.startsWith(uncutSkillGemLine),
+  return (
+    /^(?:物品类别|物品种类|稀 *有 *度)[:：]/.test(text) ||
+    LANGUAGE_DETECTOR.some(
+      ({ firstLine, uncutSkillGemLine }) =>
+        text.startsWith(firstLine) || text.startsWith(uncutSkillGemLine),
+    )
   );
 }
 
@@ -163,7 +166,7 @@ const LANGUAGE_DETECTOR = [
   {
     lang: "cmn-Hans",
     firstLine: "物品类别: ",
-    uncutSkillGemLine: "Rarity: ",
+    uncutSkillGemLine: "稀有度: ",
   },
   {
     lang: "ja",

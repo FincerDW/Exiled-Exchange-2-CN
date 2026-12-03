@@ -7,6 +7,8 @@
   "league": "聯盟",
   "realm": "區域",
   "realm_intl": "國際",
+  "realm_tencent": "騰訊國服",
+  "Trade": "開啟市集",
   "app": {
     "leagues_loading": "正在加載聯盟…",
     "leagues_failed": "加載聯盟失敗",
@@ -19,7 +21,9 @@
     "release_notes": "更新記錄",
     "report_bug": "在 GitHub 上報告錯誤",
     "quit": "退出",
-    "deprecated": "此功能已淘汰，將於版本 {0} 更新中移除"
+    "deprecated": "此功能已淘汰，將於版本 {0} 更新中移除",
+    "based_on_upstream": "基於開源專案",
+    "report_cn_issue": "本工具為騰訊國服社群改版，相關問題請勿回報給上游專案。"
   },
   "map.mods.heist": "劫盜",
   "map.mods.uber": "T17",
@@ -226,7 +230,23 @@
     "hide_revives": "仅在数值不为 0，而且你不打算用崇高石时才选择吗？",
     "tag_skill": "技能",
     "tag_mutated": "污染的",
-    "fill_rune_iron": "镶嵌满鍛鐵符文"
+    "fill_rune_iron": "镶嵌满鍛鐵符文",
+    "tier_col": "分層",
+    "score_col": "評分",
+    "show_hidden": "顯示 {0} 條隱藏詞綴",
+    "hide_hidden": "收起 {0} 條隱藏詞綴",
+    "quick_eval": "快速估價",
+    "loose_range": "寬鬆 (-{0}%)",
+    "exact_range": "精確數值",
+    "rarity_label": "物品稀有度",
+    "click_toggle_base": "點擊切換：精確底材 / 同類裝備",
+    "preset_switch_tip": "目前預設：{0}，點擊切換"
+  },
+  "item_rarity": {
+    "normal": "普通",
+    "magic": "魔法",
+    "rare": "稀有",
+    "unique": "傳奇"
   },
   "online_filter": {
     "offline_toggle": "離線 & 在線",
@@ -267,7 +287,9 @@
     "downloads_page": "開啟下載頁面",
     "installed_on_exit": "將在退出時自動安裝",
     "download_manually": "您可以從 GitHub 下載",
-    "download_disabled": "您禁用了自動更新下載"
+    "download_disabled": "您禁用了自動更新下載",
+    "disabled_cn": "國服版已關閉自動更新",
+    "disabled_cn_hint": "新版本請從降臨查價的發布管道取得，不要安裝上游版本。"
   },
   "widget_menu": {
     "add": "添加小工具…",
@@ -331,10 +353,36 @@
     "you_have": "您有",
     "stack": "堆疊",
     "fix_complex_query": "請在設定中禁用\"偽屬性\"選項，或通過內置瀏覽器登錄。",
-    "gem_sockets": "插槽"
+    "gem_sockets": "插槽",
+    "status": "狀態",
+    "time": "時間",
+    "instant_buyout": "即刻購買",
+    "buyout_sending": "傳送中…",
+    "buyout_sent": "已傳送",
+    "buyout_failed": "失敗",
+    "whisper_btn": "私聊",
+    "whisper_sent": "已私聊",
+    "whisper_copied": "已複製",
+    "eye_hover_tip": "懸停預覽裝備詳情，單擊固定",
+    "eye_pinned_tip": "點擊取消固定預覽",
+    "buyout_tip": "點擊直接傳送至賣家藏身處購買",
+    "buyout_tip_fee": "點擊直接傳送至賣家藏身處購買（手續費 {0} 金幣）",
+    "whisper_tip": "向 {0} 發送官方私聊",
+    "whisper_copy_tip": "複製交易密語到剪貼簿",
+    "results_from": "{0}/trade2 的結果",
+    "refresh_results": "重新整理掛單",
+    "estimate_title": "預估價值",
+    "estimate_help": "基於當前前排有效掛單的截尾中位數與 P20–P80 區間估算",
+    "estimate_range": "價格範圍：{0}–{1}",
+    "estimate_confidence": "可靠度：",
+    "conf_high": "高",
+    "conf_medium": "中",
+    "conf_low": "低",
+    "estimate_mixed": "另有 {0} 筆其他通貨掛單未計入",
+    "loaded_tip": "已載入掛單 / 匹配總數"
   },
   "settings": {
-    "title": "設置 - 流亡交易所 2",
+    "title": "設置 - 降臨查價",
     "language": "語言",
     "private_league": "或私密聯盟",
     "account_name": "賬戶名稱",
@@ -466,5 +514,7 @@
     "exp_tracking_help_tldr": "簡單來說：盡量將 \"Over\" 維持在 0 或 1",
     "exp_inspire": "根據： ",
     "exp_astrict": "*當角色等級高於 95 級、怪物等級高於 70 級，或是在某些情況下經驗值倍率並非 100% 時，顯示的經驗值獲取比例可能尚未經過完整測試，數值僅供參考，未必完全精確。"
-  }
+  },
+  "Gone": "已下架",
+  "in demand": "搶手"
 }

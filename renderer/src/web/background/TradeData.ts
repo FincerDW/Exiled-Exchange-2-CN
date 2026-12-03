@@ -1,6 +1,7 @@
 import { readonly, shallowRef } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { Host } from "@/web/background/IPC";
+import { AppConfig } from "@/web/Config";
 
 // from Prices.ts, but longer periods since maybe would slowdown ui more
 const RETRY_INTERVAL_MS = 30 * 60 * 1000; // 30 min, try to get new stuff
@@ -49,9 +50,13 @@ export const useTradeData = createGlobalState(() => {
       throw new Error("download controller not initialized");
     }
 
+    const tradeHost =
+      AppConfig().realm === "pc-tencent"
+        ? "poe.game.qq.com"
+        : "www.pathofexile.com";
     const response = await Host.proxy(
-      // don't use `getTradeEndpoint` since we want ref items, not translated
-      `www.pathofexile.com/api/trade2/data/stats`,
+      // don't use `getTradeEndpoint` since we want ref items, not translated (except Tencent CN where intl host may be unreachable)
+      `${tradeHost}/api/trade2/data/stats`,
       {
         signal: downloadController.signal,
       },
@@ -99,9 +104,13 @@ export const useTradeData = createGlobalState(() => {
       throw new Error("download controller not initialized");
     }
 
+    const tradeHost =
+      AppConfig().realm === "pc-tencent"
+        ? "poe.game.qq.com"
+        : "www.pathofexile.com";
     const response = await Host.proxy(
-      // don't use `getTradeEndpoint` since we want ref items, not translated
-      `www.pathofexile.com/api/trade2/data/items`,
+      // don't use `getTradeEndpoint` since we want ref items, not translated (except Tencent CN where intl host may be unreachable)
+      `${tradeHost}/api/trade2/data/items`,
       {
         signal: downloadController.signal,
       },

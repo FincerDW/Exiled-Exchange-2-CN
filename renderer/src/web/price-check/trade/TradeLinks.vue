@@ -3,13 +3,13 @@
     <template v-if="builtin">
       <button
         @click="open(false)"
-        class="bg-gray-700 text-gray-400 rounded-l px-2"
+        class="bg-[#22201d] hover:bg-[#2d2a24] border border-[#3a352c] text-[#c7c2b8] hover:text-[#f3dfb0] text-xs rounded-l px-2 py-1 transition-colors"
       >
         {{ t(text) }}
       </button>
       <button
         @click="open(true)"
-        class="bg-gray-700 text-gray-400 rounded-r px-2"
+        class="bg-[#22201d] hover:bg-[#2d2a24] border border-l-0 border-[#3a352c] text-[#c7c2b8] hover:text-[#f3dfb0] text-xs rounded-r px-2 py-1 transition-colors"
       >
         <i class="fas fa-external-link-alt text-xs" />
       </button>
@@ -17,9 +17,9 @@
     <button
       v-else
       @click="open(true)"
-      class="bg-gray-700 text-gray-400 rounded px-2"
+      class="bg-[#22201d] hover:bg-[#2d2a24] border border-[#3a352c] text-[#c7c2b8] hover:text-[#f3dfb0] text-xs rounded px-2 py-1 transition-colors"
     >
-      {{ t(text) }} <i class="fas fa-external-link-alt text-xs" />
+      {{ t(text) }} <i class="fas fa-external-link-alt text-xs ml-0.5" />
     </button>
   </div>
 </template>

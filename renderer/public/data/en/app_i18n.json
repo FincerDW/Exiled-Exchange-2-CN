@@ -7,6 +7,7 @@
   "league": "League",
   "realm": "Realm",
   "realm_intl": "International",
+  "realm_tencent": "Tencent CN",
   "app": {
     "leagues_loading": "Loading leagues…",
     "leagues_failed": "Failed to load leagues",
@@ -19,7 +20,9 @@
     "release_notes": "Release notes",
     "report_bug": "Report a bug on GitHub",
     "quit": "Quit",
-    "deprecated": "This feature is deprecated and will be removed in update {0}"
+    "deprecated": "This feature is deprecated and will be removed in update {0}",
+    "based_on_upstream": "Based on",
+    "report_cn_issue": "This is a community fork for the Tencent (CN) realm. Please do not report its issues to the upstream project."
   },
   "map.mods.heist": "heist",
   "map.mods.uber": "T17",
@@ -230,7 +233,23 @@
     "tag_mutated": "Mutated",
     "fill_rune_iron": "Fill Runes(Iron)",
     "grade": "Grade {0}",
-    "hybrid_note": "Tier may be incorrect due to the potential for a hybrid mod"
+    "hybrid_note": "Tier may be incorrect due to the potential for a hybrid mod",
+    "tier_col": "Tier",
+    "score_col": "Roll",
+    "show_hidden": "Show {0} hidden mods",
+    "hide_hidden": "Hide {0} hidden mods",
+    "quick_eval": "Quick Eval",
+    "loose_range": "Loose (-{0}%)",
+    "exact_range": "Exact Roll",
+    "rarity_label": "Rarity",
+    "click_toggle_base": "Click to toggle exact base / category",
+    "preset_switch_tip": "Current preset: {0}. Click to switch"
+  },
+  "item_rarity": {
+    "normal": "Normal",
+    "magic": "Magic",
+    "rare": "Rare",
+    "unique": "Unique"
   },
   "online_filter": {
     "offline_toggle": "Offline & Online",
@@ -271,7 +290,9 @@
     "downloads_page": "Open the Downloads page",
     "installed_on_exit": "It will be installed automatically on exit",
     "download_manually": "You can download it from GitHub",
-    "download_disabled": "You have disabled automatic updates download"
+    "download_disabled": "You have disabled automatic updates download",
+    "disabled_cn": "Automatic updates are disabled in this build",
+    "disabled_cn_hint": "Get new versions from the 降临查价 release channel, not from upstream."
   },
   "widget_menu": {
     "add": "add widget…",
@@ -348,10 +369,36 @@
     "likely_price_fixed": "Mostly non-standard currency: ",
     "filter_exalt_divine": "Filter by Exalt/Divine",
     "highest_volume": "Highest volume:",
-    "added_augments": "Added Augment Cost:"
+    "added_augments": "Added Augment Cost:",
+    "status": "Status",
+    "time": "Time",
+    "instant_buyout": "Buyout",
+    "buyout_sending": "Sending…",
+    "buyout_sent": "Sent",
+    "buyout_failed": "Failed",
+    "whisper_btn": "Whisper",
+    "whisper_sent": "Sent",
+    "whisper_copied": "Copied",
+    "eye_hover_tip": "Hover to inspect item, click to pin",
+    "eye_pinned_tip": "Click to unpin preview",
+    "buyout_tip": "Click to teleport to seller hideout for instant buyout",
+    "buyout_tip_fee": "Click to teleport to seller hideout (fee: {0} gold)",
+    "whisper_tip": "Send direct whisper to {0}",
+    "whisper_copy_tip": "Copy whisper message to clipboard",
+    "results_from": "Results from {0}/trade2",
+    "refresh_results": "Refresh listings",
+    "estimate_title": "Estimated Price",
+    "estimate_help": "Trimmed median and P20–P80 range of active top listings",
+    "estimate_range": "Range: {0}–{1}",
+    "estimate_confidence": "Confidence:",
+    "conf_high": "High",
+    "conf_medium": "Medium",
+    "conf_low": "Low",
+    "estimate_mixed": "{0} listings in other currencies not counted",
+    "loaded_tip": "Listings loaded / total matches"
   },
   "settings": {
-    "title": "Settings - Exiled Exchange 2",
+    "title": "Settings - 降临查价 (Jianglin)",
     "language": "Language",
     "private_league": "or Private League",
     "account_name": "Account name",
@@ -514,5 +561,7 @@
     "save": "Save",
     "confirm": "Confirm",
     "clear": "Clear Saved"
-  }
+  },
+  "Gone": "Gone",
+  "in demand": "in demand"
 }

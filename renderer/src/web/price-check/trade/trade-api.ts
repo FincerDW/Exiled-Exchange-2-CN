@@ -128,5 +128,8 @@ export function useTradeApi() {
     }
   }
 
-  return { error, searchResult, groupedResults, search };
+  // 实际已拉取的挂单条数（合并同卖家重复挂单前）
+  const fetchedCount = computed(() => fetchResults.value.length);
+
+  return { error, searchResult, groupedResults, fetchedCount, search };
 }

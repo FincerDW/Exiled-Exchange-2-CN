@@ -14,11 +14,14 @@ import {
   TradeResponse,
   Account,
   getTradeEndpoint,
+  isTencentTradeEndpoint,
+  TENCENT_LOGIN_MESSAGE,
   adjustRateLimits,
   RATE_LIMIT_RULES,
   preventQueueCreation,
 } from "./common";
 import { STAT_BY_REF, CLIENT_STRINGS as _$ } from "@/assets/data";
+import { AppConfig } from "@/web/Config";
 import { RateLimiter } from "./RateLimiter";
 import { ModifierType } from "@/parser/modifiers";
 import { Cache } from "./Cache";
@@ -465,6 +468,9 @@ interface FetchResult {
   listing: {
     indexed: string;
     fee?: number;
+    whisper?: string;
+    whisper_token?: string;
+    hideout_token?: string;
     price?: {
       amount: number;
       currency: string;
@@ -556,6 +562,10 @@ export interface PricingResult {
   isMine: boolean;
   hasNote: boolean;
   isInstantBuyout: boolean;
+  fee?: number;
+  hideoutToken?: string;
+  whisperToken?: string;
+  whisper?: string;
   accountName: string;
   accountStatus: "offline" | "online" | "afk";
   ign: string;
@@ -1254,11 +1264,17 @@ export function createTradeRequest(
 
 const cache = new Cache();
 
+export function clearTradeCache() {
+  cache.clear();
+}
+
 export async function requestTradeResultList(
   body: TradeRequest,
   leagueId: string,
 ): Promise<SearchResult> {
-  let data = cache.get<SearchResult>([body, leagueId]);
+  const endpoint = getTradeEndpoint();
+  const isTencent = isTencentTradeEndpoint(endpoint);
+  let data = cache.get<SearchResult>([endpoint, body, leagueId]);
 
   if (!data) {
     preventQueueCreation([
@@ -1268,28 +1284,47 @@ export async function requestTradeResultList(
 
     await RateLimiter.waitMulti(RATE_LIMIT_RULES.SEARCH);
 
-    const response = await Host.proxy(
-      `${getTradeEndpoint()}/api/trade2/search/${leagueId}`,
-      {
-        method: "POST",
-        headers: {
-          "Accept": "application/json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(body),
+    const searchUrl = isTencent
+      ? `${endpoint}/api/trade2/search/poe2/${encodeURIComponent(leagueId)}`
+      : `${endpoint}/api/trade2/search/${encodeURIComponent(leagueId)}`;
+    const response = await Host.proxy(searchUrl, {
+      method: "POST",
+      headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
       },
-    );
+      body: JSON.stringify(body),
+    });
     adjustRateLimits(RATE_LIMIT_RULES.SEARCH, response.headers);
+
+    if (
+      isTencent &&
+      (response.status === 401 ||
+        (response.status >= 300 && response.status < 400))
+    ) {
+      throw new Error(TENCENT_LOGIN_MESSAGE);
+    }
+    if (response.status === 429) {
+      const retryAfter = response.headers.get("retry-after");
+      throw new Error(
+        retryAfter
+          ? `Rate limit exceeded. Retry after ${retryAfter}s`
+          : "Rate limit exceeded",
+      );
+    }
 
     const _data = (await response.json()) as TradeResponse<SearchResult>;
     if (_data.error) {
+      if (isTencent && _data.error.code === 8) {
+        throw new Error(TENCENT_LOGIN_MESSAGE);
+      }
       throw new Error(_data.error.message);
     } else {
       data = _data;
     }
 
     cache.set<SearchResult>(
-      [body, leagueId],
+      [endpoint, body, leagueId],
       data,
       Cache.deriveTtl(...RATE_LIMIT_RULES.SEARCH, ...RATE_LIMIT_RULES.FETCH),
     );
@@ -1307,27 +1342,49 @@ export async function requestResults(
   // Solves cached results showing random incorrect values
   cache.purgeIfDifferentCurrency(xchgRateCurrency.value?.id);
 
-  let data = cache.get<FetchResult[]>(resultIds);
+  const endpoint = getTradeEndpoint();
+  const isTencent = isTencentTradeEndpoint(endpoint);
+  let data = cache.get<FetchResult[]>([endpoint, resultIds]);
 
   if (!data) {
     await RateLimiter.waitMulti(RATE_LIMIT_RULES.FETCH);
 
-    const response = await Host.proxy(
-      `${getTradeEndpoint()}/api/trade2/fetch/${resultIds.join(",")}?query=${queryId}`,
-    );
+    const fetchUrl = isTencent
+      ? `${endpoint}/api/trade2/fetch/${resultIds.join(",")}?query=${encodeURIComponent(queryId)}&realm=poe2`
+      : `${endpoint}/api/trade2/fetch/${resultIds.join(",")}?query=${encodeURIComponent(queryId)}`;
+    const response = await Host.proxy(fetchUrl);
     adjustRateLimits(RATE_LIMIT_RULES.FETCH, response.headers);
+
+    if (
+      isTencent &&
+      (response.status === 401 ||
+        (response.status >= 300 && response.status < 400))
+    ) {
+      throw new Error(TENCENT_LOGIN_MESSAGE);
+    }
+    if (response.status === 429) {
+      const retryAfter = response.headers.get("retry-after");
+      throw new Error(
+        retryAfter
+          ? `Rate limit exceeded. Retry after ${retryAfter}s`
+          : "Rate limit exceeded",
+      );
+    }
 
     const _data = (await response.json()) as TradeResponse<{
       result: Array<FetchResult | null>;
     }>;
     if (_data.error) {
+      if (isTencent && _data.error.code === 8) {
+        throw new Error(TENCENT_LOGIN_MESSAGE);
+      }
       throw new Error(_data.error.message);
     } else {
       data = _data.result.filter((res) => res != null);
     }
 
     cache.set<FetchResult[]>(
-      resultIds,
+      [endpoint, resultIds],
       data,
       Cache.deriveTtl(...RATE_LIMIT_RULES.SEARCH, ...RATE_LIMIT_RULES.FETCH),
     );
@@ -1392,6 +1449,12 @@ export async function requestResults(
       relativeDate:
         DateTime.fromISO(result.listing.indexed).toRelative({
           style: "short",
+          locale:
+            AppConfig().language === "cmn-Hans"
+              ? "zh-CN"
+              : AppConfig().language === "cmn-Hant"
+                ? "zh-TW"
+                : undefined,
         }) ?? "",
       priceAmount: result.listing.price?.amount ?? 0,
       priceCurrency: result.listing.price?.currency ?? "no price",
@@ -1400,7 +1463,12 @@ export async function requestResults(
       normalizedPriceCurrency,
       hasNote: result.item.note != null,
       isMine: result.listing.account.name === opts.accountName,
-      isInstantBuyout: result.listing.fee != null,
+      isInstantBuyout:
+        result.listing.fee != null || result.listing.hideout_token != null,
+      fee: result.listing.fee,
+      hideoutToken: result.listing.hideout_token,
+      whisperToken: result.listing.whisper_token,
+      whisper: result.listing.whisper,
       ign: result.listing.account.lastCharacterName,
       accountName: result.listing.account.name,
       accountStatus: result.listing.account.online
@@ -1413,6 +1481,60 @@ export async function requestResults(
       gone: result.gone,
     };
   });
+}
+
+export async function requestTradeWhisper(token: string): Promise<void> {
+  const endpoint = getTradeEndpoint();
+  const isTencent = isTencentTradeEndpoint(endpoint);
+
+  await RateLimiter.waitMulti(RATE_LIMIT_RULES.WHISPER);
+
+  const response = await Host.proxy(`${endpoint}/api/trade2/whisper`, {
+    method: "POST",
+    headers: {
+      "Accept": "application/json",
+      "Content-Type": "application/json",
+      "X-Requested-With": "XMLHttpRequest",
+    },
+    body: JSON.stringify({ token }),
+  });
+  adjustRateLimits(RATE_LIMIT_RULES.WHISPER, response.headers);
+
+  if (
+    isTencent &&
+    (response.status === 401 ||
+      (response.status >= 300 && response.status < 400))
+  ) {
+    throw new Error(TENCENT_LOGIN_MESSAGE);
+  }
+  if (response.status === 429) {
+    const retryAfter = response.headers.get("retry-after");
+    throw new Error(
+      retryAfter
+        ? `Rate limit exceeded. Retry after ${retryAfter}s`
+        : "Rate limit exceeded",
+    );
+  }
+
+  if (!response.ok) {
+    let message = `HTTP ${response.status}`;
+    try {
+      const data = (await response.json()) as {
+        error?: { code?: number; message?: string };
+      };
+      if (isTencent && data?.error?.code === 8) {
+        throw new Error(TENCENT_LOGIN_MESSAGE);
+      }
+      if (data?.error?.message) {
+        message = data.error.message;
+      }
+    } catch (err) {
+      if (err instanceof Error && err.message === TENCENT_LOGIN_MESSAGE) {
+        throw err;
+      }
+    }
+    throw new Error(message);
+  }
 }
 
 function getMinMax(roll: StatFilter["roll"]) {

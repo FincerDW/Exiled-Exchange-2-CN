@@ -159,6 +159,23 @@ export function translateStatWithRoll(
     }
   }
 
+  // 同一属性可能有多种措辞（如国服数据里「附加 # 到 # 点火焰伤害」与
+  // 「攻击附加 # - # 基础火焰伤害」）。优先使用物品原文实际命中的那条，
+  // 让筛选面板显示的文字与游戏内一致。
+  if (translation.value == null) {
+    const chosenNegate = Boolean(translation.negate);
+    const fromItem = calc.sources.find(
+      (s) =>
+        s.stat.stat.ref === calc.stat.ref &&
+        s.stat.translation.value == null &&
+        Boolean(s.stat.translation.negate) === chosenNegate &&
+        matchers.some((m) => m.string === s.stat.translation.string),
+    );
+    if (fromItem) {
+      translation = fromItem.stat.translation;
+    }
+  }
+
   const dp = roll
     ? calc.stat.dp ||
       calc.sources.some(

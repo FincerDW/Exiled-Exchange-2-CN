@@ -9,6 +9,9 @@ import type { ItemSearchWidget } from "./item-search/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { LibraryWidget } from "./library/widget";
 
+const DEFAULT_GAME_WINDOW_TITLE = "Path of Exile 2";
+const TENCENT_GAME_WINDOW_TITLE = "流放之路：降临";
+
 const _config = shallowRef<Config | null>(null);
 let _lastSavedConfig: Config | null = null;
 
@@ -90,6 +93,9 @@ export async function initConfig() {
 
 export function poeWebApi() {
   const { realm, preferredTradeSite, language } = AppConfig();
+  if (realm === "pc-tencent") {
+    return "poe.game.qq.com";
+  }
   if (preferredTradeSite === "www") {
     return "www.pathofexile.com";
   }
@@ -100,6 +106,8 @@ export function poeWebApi() {
       return "ru.pathofexile.com";
     case "cmn-Hant":
       return realm === "pc-garena" ? "pathofexile.tw" : "www.pathofexile.com";
+    case "cmn-Hans":
+      return "poe.game.qq.com";
     case "ko":
       return "poe.kakaogames.com";
     case "ja":
@@ -143,9 +151,19 @@ export interface Config {
   logKeys: boolean;
   accountName: string;
   stashScroll: boolean;
-  language: "en" | "ru" | "cmn-Hant" | "ko" | "ja" | "de" | "es" | "pt" | "fr";
+  language:
+    | "en"
+    | "ru"
+    | "cmn-Hant"
+    | "cmn-Hans"
+    | "ko"
+    | "ja"
+    | "de"
+    | "es"
+    | "pt"
+    | "fr";
   preferredTradeSite: "default" | "www";
-  realm: "pc-ggg" | "pc-garena";
+  realm: "pc-ggg" | "pc-garena" | "pc-tencent";
   widgets: widget.Widget[];
   fontSize: number;
   showAttachNotification: boolean;
@@ -199,7 +217,7 @@ export const defaultConfig = (): Config => ({
   ],
   clientLog: null,
   gameConfig: null,
-  windowTitle: "Path of Exile 2",
+  windowTitle: DEFAULT_GAME_WINDOW_TITLE,
   logKeys: false,
   accountName: "",
   stashScroll: true,
@@ -684,6 +702,31 @@ function upgradeConfig(_config: Config): Config {
 
     config.configVersion = 35;
   }
+
+  // Clean up legacy prototype keys if present in user's config.json
+  const legacyPriceCheck = config.widgets.find(
+    (w) => w.wmType === "price-check",
+  ) as Record<string, any> | undefined;
+  if (legacyPriceCheck?.tencentWebCheck) {
+    config.language = "cmn-Hans";
+    config.realm = "pc-tencent";
+    config.preferredTradeSite = "default";
+    if (legacyPriceCheck.tencentLeague) {
+      config.leagueId = legacyPriceCheck.tencentLeague;
+    }
+    delete legacyPriceCheck.tencentWebCheck;
+    delete legacyPriceCheck.tencentLeague;
+  }
+
+  // 腾讯国服与简体中文必须成对出现，修正手动编辑或旧版本留下的错配
+  if (config.realm === "pc-tencent" && config.language !== "cmn-Hans") {
+    config.language = "cmn-Hans";
+  } else if (config.language === "cmn-Hans" && config.realm !== "pc-tencent") {
+    config.realm = "pc-tencent";
+  }
+  if (config.realm === "pc-tencent") {
+    config.preferredTradeSite = "default";
+  }
   /* eslint-enable */
 
   return config as unknown as Config;
@@ -832,7 +875,11 @@ function getConfigForHost(): HostConfig {
     stashScroll: config.stashScroll,
     overlayKey: config.overlayKey,
     logKeys: config.logKeys,
-    windowTitle: config.windowTitle,
+    windowTitle:
+      config.realm === "pc-tencent" &&
+      config.windowTitle === DEFAULT_GAME_WINDOW_TITLE
+        ? TENCENT_GAME_WINDOW_TITLE
+        : config.windowTitle,
     language: config.language,
     readClientLog: config.readClientLog,
     libraryAlpha: config.enableAlphas && config.alphas.includes("library"),

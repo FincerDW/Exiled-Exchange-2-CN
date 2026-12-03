@@ -1,6 +1,7 @@
 import { autoUpdater } from "electron-updater";
 import type { ServerEvents } from "./server";
 import type { UpdateInfo } from "../../ipc/types";
+import { AUTO_UPDATES_ENABLED } from "./app-brand";
 
 export class AppUpdater {
   private _checkedAtStartup = false;
@@ -24,6 +25,13 @@ export class AppUpdater {
   }
 
   constructor(private server: ServerEvents) {
+    if (!AUTO_UPDATES_ENABLED) {
+      // 国服版：不检查上游 GitHub 更新，避免提示/安装不支持国服的上游版本
+      this.noAutoUpdatesReason = "disabled-by-flag";
+      autoUpdater.autoDownload = false;
+      return;
+    }
+
     setInterval(this.check, 16 * 60 * 60 * 1000);
 
     this.server.onEventAnyClient("CLIENT->MAIN::user-action", ({ action }) => {
@@ -74,6 +82,7 @@ export class AppUpdater {
   }
 
   private check = async () => {
+    if (!AUTO_UPDATES_ENABLED) return;
     try {
       await autoUpdater.checkForUpdates();
     } catch {

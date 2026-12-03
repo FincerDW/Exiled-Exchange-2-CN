@@ -7,6 +7,7 @@ import {
 import type { ServerEvents } from "../server";
 import type { Logger } from "../RemoteLogger";
 import type { GameWindow } from "./GameWindow";
+import { APP_DISPLAY_NAME, openExternalSafe } from "../app-brand";
 
 export class OverlayWindow {
   public isInteractable = false;
@@ -65,11 +66,25 @@ export class OverlayWindow {
       "did-attach-webview",
       (_, webviewWebContents) => {
         webviewWebContents.on("before-input-event", this.handleExtraCommands);
+        webviewWebContents.setWindowOpenHandler(({ url }) => {
+          try {
+            const parsed = new URL(url);
+            if (
+              parsed.protocol === "https:" &&
+              parsed.hostname.endsWith(".qq.com")
+            ) {
+              void webviewWebContents.loadURL(url).catch(() => {});
+              return { action: "deny" };
+            }
+          } catch {}
+          openExternalSafe(url);
+          return { action: "deny" };
+        });
       },
     );
 
     this.window.webContents.setWindowOpenHandler((details) => {
-      shell.openExternal(details.url);
+      openExternalSafe(details.url);
       return { action: "deny" };
     });
   }
@@ -174,11 +189,11 @@ export class OverlayWindow {
       );
 
       dialog.showErrorBox(
-        "PoE2 window - No access",
+        "游戏窗口 - 无访问权限",
         // ----------------------
-        "Path of Exile 2 is running with administrator rights.\n" +
+        "流放之路：降临正以管理员权限运行。\n" +
           "\n" +
-          "You need to restart Exiled Exchange 2 with administrator rights.",
+          `请以管理员身份重新启动${APP_DISPLAY_NAME}。`,
       );
     } else {
       this.server.sendEventTo("broadcast", {

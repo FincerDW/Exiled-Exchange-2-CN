@@ -6,6 +6,7 @@
         <option value="en">English</option>
         <option value="ru">Русский</option>
         <option value="cmn-Hant">正體中文</option>
+        <option value="cmn-Hans">简体中文</option>
         <option value="ko">한국어</option>
         <option value="ja">日本語</option>
         <option value="de">Deutsch</option>
@@ -14,14 +15,14 @@
         <option value="fr">Français</option>
       </select>
     </div>
-    <div class="mb-4" v-if="language !== 'en'">
+    <div class="mb-4" v-if="language !== 'en' && realm !== 'pc-tencent'">
       <div class="flex-1 mb-1">{{ t(":preferred_trade_site") }}</div>
       <select v-model="preferredTradeSite" class="p-1 rounded bg-gray-700 w-24">
         <option value="default">{{ tradeUrl }}</option>
         <option value="www">www.pathofexile.com</option>
       </select>
     </div>
-    <div class="mb-4" v-if="language === 'cmn-Hant'">
+    <div class="mb-4">
       <div class="flex-1 mb-1">{{ t("realm") }}</div>
       <div class="flex gap-x-4">
         <ui-radio v-model="realm" value="pc-ggg">{{
@@ -29,6 +30,9 @@
         }}</ui-radio>
         <ui-radio v-model="realm" value="pc-garena">{{
           t("Hotcool")
+        }}</ui-radio>
+        <ui-radio v-model="realm" value="pc-tencent">{{
+          t("realm_tencent")
         }}</ui-radio>
       </div>
     </div>
@@ -172,7 +176,15 @@ export default defineComponent({
         set(value) {
           props.config.language = value;
           AppConfig().language = value;
-          if (value !== "cmn-Hant") {
+          if (value === "cmn-Hans") {
+            props.config.realm = "pc-tencent";
+            props.config.preferredTradeSite = "default";
+          } else if (props.config.realm === "pc-tencent") {
+            props.config.realm = value === "cmn-Hant" ? "pc-garena" : "pc-ggg";
+          } else if (
+            value !== "cmn-Hant" &&
+            props.config.realm === "pc-garena"
+          ) {
             props.config.realm = "pc-ggg";
           }
         },
@@ -187,6 +199,8 @@ export default defineComponent({
             return props.config.realm === "pc-garena"
               ? "pathofexile.tw"
               : "www.pathofexile.com";
+          case "cmn-Hans":
+            return "poe.game.qq.com";
           case "ko":
             return "poe.kakaogames.com";
           case "ja":
@@ -211,7 +225,27 @@ export default defineComponent({
         },
       }),
 
-      realm: configModelValue(() => props.config, "realm"),
+      realm: computed<typeof props.config.realm>({
+        get() {
+          return props.config.realm;
+        },
+        set(value) {
+          props.config.realm = value;
+          // 腾讯国服只能用简体中文（物品名、底材名需与腾讯市集一致），两者联动切换
+          if (value === "pc-tencent" && props.config.language !== "cmn-Hans") {
+            props.config.language = "cmn-Hans";
+            AppConfig().language = "cmn-Hans";
+            props.config.preferredTradeSite = "default";
+          } else if (
+            value !== "pc-tencent" &&
+            props.config.language === "cmn-Hans"
+          ) {
+            const fallback = value === "pc-garena" ? "cmn-Hant" : "en";
+            props.config.language = fallback;
+            AppConfig().language = fallback;
+          }
+        },
+      }),
       restoreClipboard: configModelValue(
         () => props.config,
         "restoreClipboard",

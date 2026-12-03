@@ -14,22 +14,28 @@
     ></div>
     <div
       id="price-window"
-      class="layout-column shrink-0 text-gray-200 pointer-events-auto"
-      style="width: 28.75rem"
+      class="layout-column shrink-0 text-[#e6e2d8] pointer-events-auto border border-[#2f2b24] shadow-2xl"
+      style="width: 28.75rem; background-color: #121110"
     >
       <AppTitleBar
         @close="closePriceCheck"
         @click="openLeagueSelection"
         :title="title"
       >
+        <span class="pl-2 pr-1 text-[#b8a47c] text-xs">
+          <i class="fas fa-balance-scale" />
+        </span>
         <ui-popover
           v-if="stableOrbCost && xchgRateCurrency?.id"
           trigger="click"
           boundary="#price-window"
         >
           <template #target>
-            <button>
-              <i class="fas fa-exchange-alt" /> {{ stableOrbCost }}
+            <button
+              type="button"
+              class="text-xs text-[#c7c2b8] hover:text-[#f3dfb0]"
+            >
+              <i class="fas fa-exchange-alt mr-0.5" />{{ stableOrbCost }}
             </button>
           </template>
           <template #content>
@@ -50,10 +56,34 @@
             </div>
           </template>
         </ui-popover>
-        <i v-else-if="xchgRateLoading()" class="fas fa-dna fa-spin px-2" />
-        <div v-else class="w-8" />
+        <i
+          v-else-if="xchgRateLoading()"
+          class="fas fa-dna fa-spin px-1 text-xs"
+        />
+
+        <template #title>
+          <span class="text-[#c7c2b8]"
+            >{{ APP_DISPLAY_NAME }} - {{ t("price_check.name") }}</span
+          >
+          <span v-if="leagueName" class="ml-1 text-[#d6d1c6]"
+            >(<span class="underline">{{ leagueName }}</span
+            >)</span
+          >
+        </template>
+
+        <template #right>
+          <button
+            type="button"
+            class="px-2 text-[#a39e93] hover:text-[#f3dfb0]"
+            :title="t('settings.title')"
+            @click.stop="openLeagueSelection"
+          >
+            <i class="fas fa-cog text-xs" />
+          </button>
+          <span class="text-[#3a352c] select-none">|</span>
+        </template>
       </AppTitleBar>
-      <div class="grow layout-column min-h-0 bg-gray-800">
+      <div class="grow layout-column min-h-0 bg-[#121110]">
         <background-info />
         <check-position-circle
           v-if="showCheckPos"
@@ -76,9 +106,10 @@
               }}
             </p>
           </ui-error-box>
-          <pre class="bg-gray-900 rounded m-4 overflow-x-hidden p-2">{{
-            item.error.rawText
-          }}</pre>
+          <pre
+            class="bg-[#1a1917] border border-[#2f2b24] rounded m-4 overflow-x-hidden p-2 text-xs text-[#c7c2b8]"
+            >{{ item.error.rawText }}</pre
+          >
         </template>
         <template v-else-if="item?.isOk()">
           <unidentified-resolver
@@ -91,9 +122,12 @@
             :advanced-check="advancedCheck"
           />
         </template>
-        <div v-if="isBrowserShown" class="bg-gray-900 px-6 py-2 truncate">
+        <div
+          v-if="isBrowserShown"
+          class="bg-[#191816] border-t border-[#2f2b24] px-6 py-2 truncate text-xs text-[#c7c2b8]"
+        >
           <i18n-t keypath="app.toggle_browser_hint" tag="div">
-            <span class="bg-gray-400 text-gray-900 rounded px-1">{{
+            <span class="bg-[#a8a298] text-[#141414] rounded px-1">{{
               overlayKey
             }}</span>
           </i18n-t>
@@ -163,6 +197,7 @@ import {
 } from "../overlay/interfaces";
 import { loadUltraLateItems } from "@/assets/data";
 import ReloadTradeData from "./fallback/ReloadTradeData.vue";
+import { APP_DISPLAY_NAME } from "@/web/app-brand";
 
 type ParseError = {
   name: string;
@@ -255,6 +290,13 @@ export default defineComponent({
     });
 
     const item = ref<null | Result<ParsedItem, ParseError>>(null);
+    watch(
+      () => [AppConfig().realm, AppConfig().language],
+      () => {
+        item.value = null;
+        closeBrowser();
+      },
+    );
     const advancedCheck = shallowRef(false);
     const checkPosition = shallowRef({ x: 1, y: 1 });
 
@@ -353,9 +395,8 @@ export default defineComponent({
     );
 
     const leagues = useLeagues();
-    const title = computed(
-      () => leagues.selectedId.value || "Exiled Exchange 2",
-    );
+    const leagueName = computed(() => leagues.selectedId.value || "");
+    const title = computed(() => leagues.selectedId.value || APP_DISPLAY_NAME);
     const stableOrbCost = computed(() =>
       xchgRate.value ? Math.round(xchgRate.value) : null,
     );
@@ -374,7 +415,6 @@ export default defineComponent({
         return checkPosition.value.x > window.screenX + window.innerWidth / 2
           ? "inventory"
           : "stash";
-        // or {chat, vendor, center of screen}
       }
     });
 
@@ -429,11 +469,13 @@ export default defineComponent({
 
     return {
       t,
+      APP_DISPLAY_NAME,
       clickPosition,
       isBrowserShown,
       iframeEl,
       closePriceCheck,
       title,
+      leagueName,
       stableOrbCost,
       xchgRateCurrency,
       xchgRateLoading,

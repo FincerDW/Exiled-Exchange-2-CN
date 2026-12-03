@@ -1,18 +1,21 @@
 <template>
-  <div v-if="noUniqueSelection" class="p-4 layout-column min-h-0">
-    <filter-name :filters="itemFilters" :item="item" />
-    <!-- <price-prediction v-if="showPredictedPrice" class="mb-4" :item="item" /> -->
-    <!-- <price-trend v-else :item="item" :filters="itemFilters" /> -->
+  <div v-if="noUniqueSelection" class="p-2.5 layout-column min-h-0">
+    <!-- PoE Overlay II 原味装备筛选卡片：稀有度横幅与筛选区合体 -->
+    <div class="rounded border border-[#363128] bg-[#161513] mb-2 shrink-0">
+      <filter-name :filters="itemFilters" :item="item" />
+      <filters-block
+        ref="filtersComponent"
+        :filters="itemFilters"
+        :stats="itemStats"
+        :item="item"
+        :presets="presets"
+        @preset="selectPreset"
+        @submit="doSearch = true"
+      />
+    </div>
+
     <price-trend :item="item" :filters="itemFilters" />
-    <filters-block
-      ref="filtersComponent"
-      :filters="itemFilters"
-      :stats="itemStats"
-      :item="item"
-      :presets="presets"
-      @preset="selectPreset"
-      @submit="doSearch = true"
-    />
+
     <trade-listing
       v-if="tradeAPI === 'trade' && doSearch"
       ref="tradeService"
@@ -26,10 +29,18 @@
       :filters="itemFilters"
       :item="item"
     />
-    <div v-if="!doSearch" class="flex justify-between items-center">
-      <div class="flex w-40" @mouseenter="handleSearchMouseenter">
-        <button class="btn" @click="doSearch = true" style="min-width: 5rem">
-          {{ t("Search") }}
+    <div
+      v-if="!doSearch"
+      class="flex justify-between items-center py-1 px-0.5 shrink-0"
+    >
+      <div class="flex" @mouseenter="handleSearchMouseenter">
+        <button
+          type="button"
+          class="px-4 py-1.5 rounded text-xs font-medium bg-[#2d2922] hover:bg-[#3d372c] border border-[#6e5d3e] text-[#f3dfb0] transition-colors"
+          style="min-width: 5.5rem"
+          @click="doSearch = true"
+        >
+          <i class="fas fa-search mr-1.5 text-[11px]" />{{ t("Search") }}
         </button>
       </div>
       <div class="flex flex-row gap-1">
@@ -37,21 +48,15 @@
       </div>
     </div>
     <stack-value :filters="itemFilters" :item="item" />
-    <div v-if="showSupportLinks" class="mt-auto border border-dashed p-2">
-      <!-- <div class="mb-1">
-        {{ t("Support development on") }}
-        <a
-          href="https://patreon.com/awakened_poe_trade"
-          class="inline-flex align-middle animate__animated animate__fadeInRight"
-          target="_blank"
-          ><img class="inline h-5" src="/images/Patreon.svg"
-        /></a>
-      </div> -->
+    <div
+      v-if="showSupportLinks"
+      class="mt-auto border border-dashed border-[#363128] p-2 text-xs text-[#9c968b]"
+    >
       <i18n-t keypath="app.thanks_3rd_party" tag="div">
         <a
           href="https://poe.ninja/support"
           target="_blank"
-          class="bg-gray-900 px-1 rounded"
+          class="bg-[#22201d] px-1 rounded text-[#d6d1c6]"
           >poe.ninja</a
         >
       </i18n-t>
@@ -162,9 +167,10 @@ export default defineComponent({
           activateStockFilter: widget.value.activateStockFilter,
           searchStatRange: widget.value.searchStatRange,
           useEn:
-            (AppConfig().language === "cmn-Hant" &&
+            AppConfig().realm !== "pc-tencent" &&
+            ((AppConfig().language === "cmn-Hant" &&
               AppConfig().realm === "pc-ggg") ||
-            AppConfig().preferredTradeSite === "www",
+              AppConfig().preferredTradeSite === "www"),
           currency:
             widget.value.rememberCurrency ||
             (prevItem &&
@@ -353,7 +359,7 @@ export default defineComponent({
         presets.value.active = id;
       },
       makeTradeLink() {
-        return `https://${getTradeEndpoint()}/trade2/search/poe2/${itemFilters.value.trade.league}?q=${JSON.stringify(createTradeRequest(itemFilters.value, itemStats.value, props.item))}`;
+        return `https://${getTradeEndpoint()}/trade2/search/poe2/${encodeURIComponent(itemFilters.value.trade.league)}?q=${encodeURIComponent(JSON.stringify(createTradeRequest(itemFilters.value, itemStats.value, props.item)))}`;
       },
     };
   },

@@ -10,6 +10,7 @@ import { Host } from "./IPC";
 interface TradeLeague {
   id: string;
   text: string;
+  realm?: string;
 }
 
 interface League {
@@ -55,9 +56,11 @@ export const useLeagues = createGlobalState(() => {
       if (!response.ok)
         throw new Error(JSON.stringify(Object.fromEntries(response.headers)));
       const leagues: { result: TradeLeague[] } = await response.json();
-      tradeLeagues.value = leagues.result.map((league) => {
-        return { id: league.id, isPopular: true, text: league.text };
-      });
+      tradeLeagues.value = leagues.result
+        .filter((league) => league.realm == null || league.realm === "poe2")
+        .map((league) => {
+          return { id: league.id, isPopular: true, text: league.text };
+        });
 
       const leagueIsAlive = tradeLeagues.value.some(
         (league) => league.id === selectedId.value,

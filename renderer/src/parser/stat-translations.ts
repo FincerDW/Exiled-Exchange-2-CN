@@ -113,8 +113,17 @@ function* _statPlaceholderGenerator(stat: string) {
   const withPlaceholders = stat
     .replace(/\(\)/gm, "") // when GGG didn't provide advanced desc, like in "Passives in Radius of Wicked Ward() can be Allocated"
     .replace(
-      /(?<value>(?<!\d|\))[+-]?\d+(?:\.\d+)?)(?:\((?<min>.[^)-]*)(?:-(?<max>[^)]+))?\))?/gm,
-      (_, roll: string, min?: string, max?: string) => {
+      /(?<value>(?<!\d|\))[+-]?\d+(?:\.\d+)?)(?: ?\((?<numMin>[+-]?\d+(?:\.\d+)?)(?:-(?<numMax>[+-]?\d+(?:\.\d+)?))?\)|\((?<rawMin>.[^)-]*)(?:-(?<rawMax>[^)]+))?\))?/gm,
+      (
+        _,
+        roll: string,
+        numMin?: string,
+        numMax?: string,
+        rawMin?: string,
+        rawMax?: string,
+      ) => {
+        const min = numMin ?? rawMin;
+        let max = numMin != null ? numMax : rawMax;
         if (min != null && max == null) {
           // example: Sextant "# uses remaining", legacy rolls
           max = min;

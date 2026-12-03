@@ -13,6 +13,11 @@ vi.mock("@/web/Config", async () => {
         return mockConfig.widgets.find((w) => w.wmType === type)!;
       }
     }),
+    poeWebApi: vi.fn(() => {
+      if (mockConfig?.realm === "pc-tencent") return "poe.game.qq.com";
+      if (mockConfig?.realm === "pc-garena") return "pathofexile.tw";
+      return "www.pathofexile.com";
+    }),
     TipsFrequency: {
       Always: 1,
     },

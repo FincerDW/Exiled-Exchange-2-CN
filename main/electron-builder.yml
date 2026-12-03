@@ -1,6 +1,9 @@
-publish:
-  - "github"
-productName: "Exiled Exchange 2"
+appId: "io.github.jianglin.chajia"
+productName: "降临查价"
+executableName: "JianglinChajia"
+copyright: "Copyright © 2026 降临查价 contributors. Based on Exiled Exchange 2 (MIT)."
+# 国服版不连接上游仓库的自动更新，避免被上游版本覆盖
+publish: null
 npmRebuild: false
 files:
   - "package.json"
@@ -14,6 +17,10 @@ extraMetadata:
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
+  shortcutName: "降临查价"
+  artifactName: "JianglinChajia-Setup-${version}.${ext}"
+portable:
+  artifactName: "JianglinChajia-${version}.${ext}"
 win:
   target:
     - "nsis"

@@ -6,7 +6,7 @@
     <div :class="$style.widget" v-if="show">
       <div :class="$style.box">
         <div class="py-2 px-4">
-          <div class="text-base">Exiled Exchange 2</div>
+          <div class="text-base">{{ APP_DISPLAY_NAME }}</div>
           <p>{{ t("app_is_ready") }}</p>
         </div>
       </div>
@@ -19,6 +19,7 @@ import { shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { Host } from "@/web/background/IPC";
 import { AppConfig } from "@/web/Config";
+import { APP_DISPLAY_NAME } from "@/web/app-brand";
 
 const { t } = useI18n();
 

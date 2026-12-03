@@ -21,6 +21,10 @@ export class Cache {
     }, ttl * 1000);
   }
 
+  clear() {
+    this.cached.clear();
+  }
+
   purgeIfDifferentCurrency(currency: string | undefined) {
     if (!currency || this.currency === currency) return;
     this.currency = currency;

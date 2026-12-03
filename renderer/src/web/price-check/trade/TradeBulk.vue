@@ -49,8 +49,10 @@
       </div>
       <trade-links v-if="result" :get-link="makeTradeLink" />
     </div>
-    <div class="layout-column overflow-y-auto overflow-x-hidden">
-      <table class="table-stripped w-full">
+    <div
+      class="layout-column overflow-y-auto overflow-x-hidden rounded border border-[#2c2924] bg-[#141311]"
+    >
+      <table class="overlay-trade-table w-full border-collapse">
         <thead>
           <tr class="text-left">
             <th class="trade-table-heading">
@@ -258,7 +260,7 @@ export default defineComponent({
             : ["chaos"]);
       const httpPostBody = createTradeRequest(props.filters, props.item, have);
       const httpGetQuery = { exchange: httpPostBody.query };
-      return `https://${getTradeEndpoint()}/trade2/exchange/poe2/${props.filters.trade.league}?q=${JSON.stringify(httpGetQuery)}`;
+      return `https://${getTradeEndpoint()}/trade2/exchange/poe2/${encodeURIComponent(props.filters.trade.league)}?q=${encodeURIComponent(JSON.stringify(httpGetQuery))}`;
     }
 
     const { t } = useI18nNs("trade_result");
@@ -275,7 +277,7 @@ export default defineComponent({
       showSeller: computed(() => widget.value.showSeller),
       makeTradeLink,
       openTradeLink() {
-        if (widget.value.builtinBrowser && Host.isElectron) {
+        if (Host.isElectron) {
           showBrowser(makeTradeLink(["mirror"]));
         } else {
           window.open(makeTradeLink(["mirror"]));

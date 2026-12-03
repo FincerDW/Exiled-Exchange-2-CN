@@ -1,5 +1,53 @@
 <template>
+  <!-- PoE Overlay II 风格：三列平铺暗色下拉筛选条 -->
+  <div v-if="api === 'trade' && byTime" class="grid grid-cols-3 gap-1.5 w-full">
+    <select
+      v-model="currencyModel"
+      :class="[
+        $style.flatSelect,
+        { [$style.selectActive]: Boolean(filters.trade.currency) },
+      ]"
+      aria-label="Currency filter"
+    >
+      <option value="">{{ t(":currency_any") }}</option>
+      <option value="exalted">{{ t(":currency_only_exalted") }}</option>
+      <option value="divine">{{ t(":currency_only_div") }}</option>
+      <option value="exalted_divine">{{ t(":currency_exalted_div") }}</option>
+      <option value="chaos">{{ t(":currency_only_chaos") }}</option>
+    </select>
+
+    <select
+      v-model="filters.trade.listingType"
+      :class="$style.flatSelect"
+      aria-label="Listing type filter"
+    >
+      <option value="securable">{{ t("trade_result.instant_buyout") }}</option>
+      <option value="available">{{ t("Instant or Online") }}</option>
+      <option value="online">{{ t("Online") }}</option>
+      <option value="any">{{ t(":offline_toggle") }}</option>
+    </select>
+
+    <select
+      v-model="listedModel"
+      :class="[
+        $style.flatSelect,
+        { [$style.selectActive]: Boolean(filters.trade.listed) },
+      ]"
+      aria-label="Listed time filter"
+    >
+      <option value="">{{ t(":listed_any_time") }}</option>
+      <option value="1day">{{ t(":listed_1day") }}</option>
+      <option value="3days">{{ t(":listed_3days") }}</option>
+      <option value="1week">{{ t(":listed_1week") }}</option>
+      <option value="2weeks">{{ t(":listed_2weeks") }}</option>
+      <option value="1month">{{ t(":listed_1month") }}</option>
+      <option value="2months">{{ t(":listed_2months") }}</option>
+    </select>
+  </div>
+
+  <!-- 批量交易 / 非时间模式：保留紧凑浮层 -->
   <ui-popover
+    v-else
     :delay="[80, null]"
     placement="bottom-start"
     boundary="#price-window"
@@ -7,7 +55,7 @@
     <template #target>
       <button
         class="rounded mr-1 px-2 truncate"
-        :class="showWarning() ? 'text-orange-500' : 'text-gray-500'"
+        :class="showWarning() ? 'text-orange-400' : 'text-[#9c968b]'"
       >
         <span
           ><i class="fas fa-history"></i>
@@ -25,7 +73,9 @@
       </button>
     </template>
     <template #content>
-      <div class="flex gap-x-8 p-2 bg-gray-800 text-gray-400">
+      <div
+        class="flex gap-x-8 p-2 bg-[#1a1917] text-[#c7c2b8] border border-[#332e26] rounded"
+      >
         <div class="flex flex-col gap-y-1">
           <template v-if="api === 'trade'">
             <ui-radio v-model="filters.trade.listingType" value="available">{{
@@ -54,32 +104,6 @@
               t(":offline_toggle")
             }}</ui-radio>
           </template>
-          <template v-if="byTime">
-            <ui-radio
-              v-model="filters.trade.listed"
-              :value="undefined"
-              class="mt-3"
-              >{{ t(":listed_any_time") }}</ui-radio
-            >
-            <ui-radio v-model="filters.trade.listed" value="1day">{{
-              t(":listed_1day")
-            }}</ui-radio>
-            <ui-radio v-model="filters.trade.listed" value="3days">{{
-              t(":listed_3days")
-            }}</ui-radio>
-            <ui-radio v-model="filters.trade.listed" value="1week">{{
-              t(":listed_1week")
-            }}</ui-radio>
-            <ui-radio v-model="filters.trade.listed" value="2weeks">{{
-              t(":listed_2weeks")
-            }}</ui-radio>
-            <ui-radio v-model="filters.trade.listed" value="1month">{{
-              t(":listed_1month")
-            }}</ui-radio>
-            <ui-radio v-model="filters.trade.listed" value="2months">{{
-              t(":listed_2months")
-            }}</ui-radio>
-          </template>
         </div>
         <div class="flex flex-col gap-y-1">
           <ui-radio
@@ -89,26 +113,6 @@
             :value="league.id"
             >{{ league.id }}</ui-radio
           >
-          <template v-if="byTime">
-            <ui-radio
-              class="mt-3"
-              v-model="filters.trade.currency"
-              :value="undefined"
-              >{{ t(":currency_any") }}</ui-radio
-            >
-            <ui-radio v-model="filters.trade.currency" value="exalted">{{
-              t(":currency_only_exalted")
-            }}</ui-radio>
-            <ui-radio v-model="filters.trade.currency" value="chaos">{{
-              t(":currency_only_chaos")
-            }}</ui-radio>
-            <ui-radio v-model="filters.trade.currency" value="divine">{{
-              t(":currency_only_div")
-            }}</ui-radio>
-            <ui-radio v-model="filters.trade.currency" value="exalted_divine">{{
-              t(":currency_exalted_div")
-            }}</ui-radio>
-          </template>
         </div>
       </div>
     </template>
@@ -116,16 +120,15 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, PropType } from "vue";
+import { computed, defineComponent, PropType } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import UiRadio from "@/web/ui/UiRadio.vue";
-import UiToggle from "@/web/ui/UiToggle.vue";
 import UiPopover from "@/web/ui/Popover.vue";
 import type { ItemFilters } from "../filters/interfaces";
 import { useLeagues } from "@/web/background/Leagues";
 
 export default defineComponent({
-  components: { UiRadio, UiToggle, UiPopover },
+  components: { UiRadio, UiPopover },
   props: {
     filters: {
       type: Object as PropType<ItemFilters>,
@@ -144,9 +147,29 @@ export default defineComponent({
     const leagues = useLeagues();
     const { t } = useI18nNs("online_filter");
 
+    const currencyModel = computed<string>({
+      get() {
+        return props.filters.trade.currency ?? "";
+      },
+      set(val) {
+        props.filters.trade.currency = val || undefined;
+      },
+    });
+
+    const listedModel = computed<string>({
+      get() {
+        return props.filters.trade.listed ?? "";
+      },
+      set(val) {
+        props.filters.trade.listed = val || undefined;
+      },
+    });
+
     return {
       t,
       tradeLeagues: leagues.list,
+      currencyModel,
+      listedModel,
       showLeagueName: () =>
         leagues.selectedId.value !== props.filters.trade.league,
       showWarning: () =>
@@ -155,41 +178,45 @@ export default defineComponent({
             ["1day", "3days", "1week"].includes(props.filters.trade.listed)) ||
             props.filters.trade.currency,
         ),
-      onOfflineUpdate(offline: boolean) {
-        const { filters } = props;
-        filters.trade.offline = offline;
-        if (props.byTime) {
-          filters.trade.listed = offline ? "2months" : undefined;
-        }
-      },
-      inputFocus(e: FocusEvent) {
-        const target = e.target as HTMLInputElement;
-        target.select();
-      },
     };
   },
 });
 </script>
 
 <style lang="postcss" module>
-.input {
-  @apply text-center;
-  @apply bg-transparent;
-  @apply text-gray-300;
-  @apply select-all;
+.flatSelect {
+  background-color: #1e1d1a;
+  color: #e3dfd5;
+  border: 1px solid #3a362e;
+  border-radius: 0.3rem;
+  font-size: 0.78rem;
+  line-height: 1.25rem;
+  padding: 0.25rem 0.45rem;
+  width: 100%;
+  min-width: 0;
+  cursor: pointer;
+  transition:
+    border-color 0.12s ease,
+    background-color 0.12s ease;
 
-  &:hover,
+  &:hover {
+    border-color: #635b4c;
+    background-color: #25231f;
+  }
+
   &:focus {
-    @apply bg-gray-700;
-    @apply -my-px border-t border-b border-gray-500;
+    border-color: #a88e5a;
+    outline: none;
   }
 
-  &::placeholder {
-    @apply text-gray-400;
+  option {
+    background-color: #1a1917;
+    color: #e3dfd5;
   }
+}
 
-  &:focus {
-    cursor: none;
-  }
+.selectActive {
+  border-color: #8c7548;
+  color: #f3dfb0;
 }
 </style>

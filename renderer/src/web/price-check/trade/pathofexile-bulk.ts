@@ -4,6 +4,8 @@ import {
   TradeResponse,
   Account,
   getTradeEndpoint,
+  isTencentTradeEndpoint,
+  TENCENT_LOGIN_MESSAGE,
   RATE_LIMIT_RULES,
   adjustRateLimits,
   tradeTag,
@@ -64,39 +66,64 @@ export interface PricingResult {
 
 const cache = new Cache();
 
+export function clearBulkCache() {
+  cache.clear();
+}
+
 async function requestTradeResultList(
   body: TradeRequest,
   leagueId: string,
 ): Promise<SearchResult> {
-  let data = cache.get<SearchResult>([body, leagueId]);
+  const endpoint = getTradeEndpoint();
+  const isTencent = isTencentTradeEndpoint(endpoint);
+  let data = cache.get<SearchResult>([endpoint, body, leagueId]);
 
   if (!data) {
     preventQueueCreation([{ count: 1, limiters: RATE_LIMIT_RULES.EXCHANGE }]);
 
     await RateLimiter.waitMulti(RATE_LIMIT_RULES.EXCHANGE);
 
-    const response = await Host.proxy(
-      `${getTradeEndpoint()}/api/trade2/exchange/${leagueId}`,
-      {
-        method: "POST",
-        headers: {
-          "Accept": "application/json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(body),
+    const exchangeUrl = isTencent
+      ? `${endpoint}/api/trade2/exchange/poe2/${encodeURIComponent(leagueId)}`
+      : `${endpoint}/api/trade2/exchange/${encodeURIComponent(leagueId)}`;
+    const response = await Host.proxy(exchangeUrl, {
+      method: "POST",
+      headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
       },
-    );
+      body: JSON.stringify(body),
+    });
     adjustRateLimits(RATE_LIMIT_RULES.EXCHANGE, response.headers);
+
+    if (
+      isTencent &&
+      (response.status === 401 ||
+        (response.status >= 300 && response.status < 400))
+    ) {
+      throw new Error(TENCENT_LOGIN_MESSAGE);
+    }
+    if (response.status === 429) {
+      const retryAfter = response.headers.get("retry-after");
+      throw new Error(
+        retryAfter
+          ? `Rate limit exceeded. Retry after ${retryAfter}s`
+          : "Rate limit exceeded",
+      );
+    }
 
     const _data = (await response.json()) as TradeResponse<SearchResult>;
     if (_data.error) {
+      if (isTencent && _data.error.code === 8) {
+        throw new Error(TENCENT_LOGIN_MESSAGE);
+      }
       throw new Error(_data.error.message);
     } else {
       data = _data;
     }
 
     cache.set<SearchResult>(
-      [body, leagueId],
+      [endpoint, body, leagueId],
       data,
       Cache.deriveTtl(...RATE_LIMIT_RULES.EXCHANGE),
     );

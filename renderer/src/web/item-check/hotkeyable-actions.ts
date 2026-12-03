@@ -8,6 +8,7 @@ const POEDB_LANGS = {
   "en": "us",
   "ru": "ru",
   "cmn-Hant": "tw",
+  "cmn-Hans": "cn",
   "ko": "kr",
   "ja": "jp",
   "de": "de",

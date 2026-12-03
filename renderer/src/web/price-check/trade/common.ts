@@ -6,6 +6,13 @@ import { RateLimiter } from "./RateLimiter";
 import { ParsedItem, ItemCategory } from "@/parser";
 export { poeWebApi as getTradeEndpoint } from "@/web/Config";
 
+export const TENCENT_LOGIN_MESSAGE =
+  "请点击下方「浏览器」按钮登录腾讯官方市集，登录完成后点击「重试」。";
+
+export function isTencentTradeEndpoint(endpoint: string): boolean {
+  return endpoint === "poe.game.qq.com";
+}
+
 export interface Account {
   name: string;
   lastCharacterName: string;
@@ -52,7 +59,7 @@ export const RATE_LIMIT_RULES = {
   SEARCH: shallowReactive(new Set([new RateLimiter(1, 5)])),
   EXCHANGE: shallowReactive(new Set([new RateLimiter(1, 5)])),
   FETCH: shallowReactive(new Set([new RateLimiter(1, 5)])),
-  // WHISPER: shallowReactive(new Set([new RateLimiter(1, 5)])),
+  WHISPER: shallowReactive(new Set([new RateLimiter(1, 3)])),
   // HISTORY: shallowReactive(new Set([new RateLimiter(1, 5)])),
 };
 

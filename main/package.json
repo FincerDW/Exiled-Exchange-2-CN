@@ -1,6 +1,7 @@
 {
-  "name": "exiled-exchange-2",
-  "version": "0.16.3",
+  "name": "jianglin-chajia",
+  "version": "0.16.3-cn.1",
+  "description": "降临查价：流放之路：降临（腾讯国服）覆盖层查价工具，基于 Exiled Exchange 2",
   "private": true,
   "scripts": {
     "dev": "node build/script.mjs",

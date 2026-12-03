@@ -1,16 +1,17 @@
 <template>
   <button
+    type="button"
     :class="[
       $style.btn,
       { [$style.active]: active != null ? active : !filter.disabled },
     ]"
     @click="toggle"
   >
-    <img v-if="img" :src="img" class="w-5 h-5" />
-    <span class="pl-1">{{ t(text) }}</span>
+    <img v-if="img" :src="img" class="w-4 h-4 mr-1" />
+    <span>{{ t(text) }}</span>
     <i
       v-if="collapse"
-      class="pl-2 text-xs text-gray-400"
+      class="pl-1.5 text-[10px] text-[#9c968b]"
       :class="filter.disabled ? 'fas fa-chevron-down' : 'fas fa-chevron-up'"
     />
   </button>
@@ -44,15 +45,29 @@ function toggle() {
 
 <style lang="postcss" module>
 .btn {
-  @apply bg-gray-900 rounded;
-  @apply border border-transparent;
-  @apply pl-1 pr-2;
-  line-height: 1.25rem;
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  background-color: transparent;
+  color: #a8a39a;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  padding: 0.05rem 0.5rem;
+  font-size: 0.78rem;
+  line-height: 1.3rem;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: #e6e2d8;
+  }
 
   &.active {
-    @apply border-gray-500;
+    background-color: #3a3834;
+    border-color: #70685b;
+    color: #f5f2ea;
   }
 }
 </style>

@@ -111,9 +111,9 @@ const LANGUAGE_DETECTOR = [
   },
   {
     lang: "cmn-Hans",
-    displayLang: "普通话",
+    displayLang: "简体中文",
     itemClassLine: "物品类别: ",
-    rarityLine: "Rarity: ",
+    rarityLine: "稀有度: ",
   },
   {
     lang: "ja",
@@ -549,9 +549,13 @@ function parseNamePlate(section: string[]) {
     } else {
       // figure out if this was an issue with wrong language, or a bug
       console.log(section);
-      const langFound = LANGUAGE_DETECTOR.find(({ rarityLine }) =>
-        section[1].startsWith(rarityLine),
-      );
+      const langFound =
+        LANGUAGE_DETECTOR.find(({ itemClassLine }) =>
+          section[0]?.startsWith(itemClassLine),
+        ) ??
+        LANGUAGE_DETECTOR.find(({ rarityLine }) =>
+          section[1]?.startsWith(rarityLine),
+        );
       if (langFound) {
         return err(
           `item.wrong_language|${langFound.displayLang}|${LANGUAGE_DETECTOR.find(({ lang }) => lang === AppConfig().language)!.displayLang}`,

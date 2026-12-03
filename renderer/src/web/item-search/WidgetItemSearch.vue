@@ -221,6 +221,7 @@ function findItems(opts: {
     if (
       lcSearch.every((part) => lcName.includes(part)) &&
       (AppConfig().language === "cmn-Hant" ||
+        AppConfig().language === "cmn-Hans" ||
         lcName.split(/\s+/).some((part) => part.startsWith(lcLongestWord)))
     ) {
       const match = ITEM_BY_TRANSLATED(opts.namespace, itemName);

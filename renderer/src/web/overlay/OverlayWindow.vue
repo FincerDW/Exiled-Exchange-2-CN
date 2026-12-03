@@ -71,11 +71,13 @@ import { useI18n } from "vue-i18n";
 import { Host } from "@/web/background/IPC";
 import { Widget, WidgetManager } from "./interfaces";
 import { registry } from "./widget-registry.js";
-import { AppConfig, saveConfig, pushHostConfig } from "@/web/Config";
+import { AppConfig, poeWebApi, saveConfig, pushHostConfig } from "@/web/Config";
 import LoadingAnimation from "./LoadingAnimation.vue";
 // ---
 import { usePoeninja } from "@/web/background/Prices";
 import { useLeagues } from "@/web/background/Leagues";
+import { clearTradeCache } from "@/web/price-check/trade/pathofexile-trade";
+import { clearBulkCache } from "@/web/price-check/trade/pathofexile-bulk";
 import { useClientLog } from "@/web/client-log/client-log";
 import DevWidget from "./DevWidget.vue";
 
@@ -88,7 +90,16 @@ export default defineComponent({
   },
   setup() {
     usePoeninja();
-    useLeagues().load();
+    const leagues = useLeagues();
+    leagues.load();
+    watch(
+      () => poeWebApi(),
+      () => {
+        clearTradeCache();
+        clearBulkCache();
+        leagues.load();
+      },
+    );
     const { handleLine } = useClientLog();
 
     const active = shallowRef(!Host.isElectron);

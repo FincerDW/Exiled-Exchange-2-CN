@@ -1,6 +1,10 @@
 <template>
   <div :class="[$style.btn, { [$style.active]: !filter.disabled }]">
-    <button @click="filter.disabled = !filter.disabled" class="pl-2">
+    <button
+      type="button"
+      @click="filter.disabled = !filter.disabled"
+      class="pl-2 pr-0.5 text-xs"
+    >
       {{ name }}
     </button>
     <input
@@ -12,10 +16,10 @@
       @mousedown.right.prevent="clearInput($event, 'min')"
       @blur="inputMinBlur"
       @mousewheel.stop
-      :style="{ width: `${1.2 + Math.max(String(inputMin).length, 2)}ch` }"
+      :style="{ width: `${1.1 + Math.max(String(inputMin).length, 2)}ch` }"
     />
     <template v-if="'max' in filter">
-      <span>–</span>
+      <span class="text-[#78736a]">–</span>
       <input
         :class="$style.input"
         step="any"
@@ -24,7 +28,7 @@
         @focus="inputFocus"
         @mousedown.right.prevent="clearInput($event, 'max')"
         @mousewheel.stop
-        :style="{ width: `${1.2 + Math.max(String(inputMax).length, 2)}ch` }"
+        :style="{ width: `${1.1 + Math.max(String(inputMax).length, 2)}ch` }"
         placeholder="…"
       />
     </template>
@@ -126,30 +130,46 @@ export default defineComponent({
 
 <style lang="postcss" module>
 .btn {
-  @apply bg-gray-900 rounded;
-  @apply border border-transparent;
-  @apply pr-1;
-  line-height: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  background-color: transparent;
+  color: #a8a39a;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  padding-right: 0.3rem;
+  line-height: 1.3rem;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: #e6e2d8;
+  }
 
   &.active {
-    @apply border-gray-500;
+    background-color: #3a3834;
+    border-color: #70685b;
+    color: #f5f2ea;
   }
 }
 
 .input {
   @apply text-center;
   @apply bg-transparent;
-  @apply text-gray-300;
+  color: #f0ece3;
+  font-size: 0.78rem;
   @apply select-all;
 
   &:hover,
   &:focus {
-    @apply bg-gray-700;
-    @apply -my-px border-t border-b border-gray-500;
+    background-color: #24221e;
+    border-radius: 0.15rem;
   }
 
   &::placeholder {
-    @apply text-gray-400;
+    color: #78736a;
   }
 
   &:focus {

@@ -1,6 +1,7 @@
 import path from "path";
 import { app, Tray, Menu, shell, nativeImage, dialog } from "electron";
 import type { ServerEvents } from "./server";
+import { APP_DISPLAY_NAME } from "./app-brand";
 
 export class AppTray {
   public overlayKey = "Shift + Space";
@@ -23,7 +24,7 @@ export class AppTray {
     }
 
     this.tray = new Tray(trayImage);
-    this.tray.setToolTip(`Exiled Exchange 2 v${app.getVersion()}`);
+    this.tray.setToolTip(`${APP_DISPLAY_NAME} v${app.getVersion()}`);
     this.rebuildMenu();
 
     server.onEventAnyClient("CLIENT->MAIN::user-action", ({ action }) => {
@@ -36,29 +37,29 @@ export class AppTray {
   rebuildMenu() {
     const contextMenu = Menu.buildFromTemplate([
       {
-        label: "Settings/League",
+        label: "设置 / 赛季",
         click: () => {
           dialog.showMessageBox({
-            title: "Settings",
-            message: `Open Path of Exile 2 and press "${this.overlayKey}". Click on the button with cog icon there.`,
+            title: "设置",
+            message: `进入流放之路：降临后按「${this.overlayKey}」，点击覆盖层上的齿轮按钮打开设置。`,
           });
         },
       },
       {
-        label: "Open in Browser",
+        label: "在浏览器中打开",
         click: () => {
           shell.openExternal(`http://localhost:${this.serverPort}`);
         },
       },
       { type: "separator" },
       {
-        label: "Open config folder",
+        label: "打开配置文件夹",
         click: () => {
           shell.openPath(path.join(app.getPath("userData"), "apt-data"));
         },
       },
       {
-        label: "Quit",
+        label: "退出",
         click: () => {
           app.quit();
         },

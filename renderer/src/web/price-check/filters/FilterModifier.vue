@@ -1,28 +1,65 @@
 <template>
-  <div :class="$style['filter']">
+  <div :class="[$style['filter'], { [$style['filterHidden']]: isHidden }]">
     <div v-if="showSourceInfo" :class="$style['mods']">
-      <div class="pl-5 py-1" v-for="(source, idx) of filter.sources" :key="idx">
+      <div class="pl-3 py-1" v-for="(source, idx) of filter.sources" :key="idx">
         <source-info :source="source" :filter="filter" />
       </div>
     </div>
-    <div class="flex flex-col min-w-0 flex-1">
-      <div class="pb-px flex items-baseline justify-between">
-        <button
-          class="flex items-baseline text-left min-w-0"
-          @click="toggleFilter"
-          type="button"
+
+    <!-- PoE Overlay II 三栏主行：左 分层(P/S) | 中 居中可点选词缀胶囊 | 右 本地 Roll 评分 -->
+    <div class="flex items-center gap-1.5 w-full min-w-0">
+      <!-- 左栏：前后缀 + 等阶标识 -->
+      <div class="w-14 shrink-0 flex items-center gap-1 text-xs leading-none">
+        <span
+          v-if="modBadge"
+          :class="[$style['badge'], $style[`tone-${modBadge.tone}`]]"
+          :title="
+            showTag ? t(`filters.tag_${tag.replace('-', '_')}`) : undefined
+          "
+          >{{ modBadge.label }}</span
         >
-          <i
-            class="w-5"
-            :class="{
-              'far fa-square text-gray-500': isDisabled,
-              'fas fa-check-square': !isDisabled,
-            }"
-          ></i>
-          <div
-            class="search-text flex-1 mr-1 relative flex min-w-0"
-            style="line-height: 1rem"
-          >
+        <ui-popover
+          v-if="isHidden"
+          tag-name="div"
+          class="inline-flex"
+          placement="right-start"
+          boundary="#price-window"
+        >
+          <template #target>
+            <span class="text-[10px] text-[#78736a] cursor-pointer">
+              <i
+                class="fas fa-eye-slash"
+                :class="{ 'faa-ring': !isDisabled }"
+              ></i>
+            </span>
+          </template>
+          <template #content>
+            <div style="max-width: 18.5rem">{{ hiddenReason }}</div>
+          </template>
+        </ui-popover>
+      </div>
+
+      <!-- 中栏：居中词缀文本按钮（无方框复选框，点击直接高亮胶囊选中） -->
+      <div class="flex-1 min-w-0 flex justify-center">
+        <button
+          type="button"
+          :class="[
+            $style['modPill'],
+            modTextToneClass,
+            { [$style['modPillActive']]: !isDisabled },
+          ]"
+          @click="toggleFilter"
+        >
+          <img
+            v-if="showAugmentNotice"
+            :src="
+              showAugmentNotice === '%NOT_FOUND%'
+                ? '/images/404.png'
+                : showAugmentNotice
+            "
+            class="w-4 h-4 shrink-0 mr-1 inline-block align-middle"
+          />
+          <span class="search-text relative inline-flex min-w-0 max-w-full">
             <span class="truncate"
               ><item-modifier-text
                 :text="showShortText ? shortText : text"
@@ -31,128 +68,102 @@
             <span class="search-text-full whitespace-pre-wrap"
               ><item-modifier-text :text="text" :roll="roll?.value"
             /></span>
-          </div>
-        </button>
-        <div class="flex items-baseline gap-x-1">
-          <div
-            v-if="showAugmentNotice"
-            :class="$style['qualityLabel']"
-            class="self-center"
+          </span>
+          <span
+            v-if="showQ20Notice"
+            class="ml-1 text-[10px] px-1 rounded bg-[#272521] text-[#a39e93] border border-[#3e3930] shrink-0"
           >
-            <img
-              :src="
-                showAugmentNotice === '%NOT_FOUND%'
-                  ? '/images/404.png'
-                  : showAugmentNotice
-              "
-              class="min-w-5 min-h-5 w-5 h-5"
-            />
-          </div>
-          <div v-if="showQ20Notice" :class="$style['qualityLabel']">
             {{ t("item.prop_quality", [calcQuality]) }}
-          </div>
-          <div class="flex gap-x-px">
-            <input
-              :class="$style['rollInput']"
-              :placeholder="t('min')"
-              :min="roll?.bounds?.min"
-              :max="roll?.bounds?.max"
-              :step="changeStep"
-              type="number"
-              v-if="showInputs"
-              ref="inputMinEl"
-              v-model.number="inputMin"
-              @focus="inputFocus($event, 'min')"
-              @mousedown.right.prevent="clearInput($event, 'min')"
-              @mousewheel.stop
-            />
-            <input
-              :class="$style['rollInput']"
-              :placeholder="t('max')"
-              :min="roll?.bounds?.min"
-              :max="roll?.bounds?.max"
-              :step="changeStep"
-              type="number"
-              v-if="showInputs"
-              ref="inputMaxEl"
-              v-model.number="inputMax"
-              @focus="inputFocus($event, 'max')"
-              @mousedown.right.prevent="clearInput($event, 'max')"
-              @mousewheel.stop
-            />
-          </div>
-        </div>
+          </span>
+        </button>
       </div>
-      <div class="flex">
-        <div class="w-5 flex items-start">
-          <ui-popover
-            v-if="isHidden"
-            tag-name="div"
-            class="flex"
-            placement="right-start"
-            boundary="#price-window"
-          >
-            <template #target>
-              <span class="text-xs leading-none text-gray-600 cursor-pointer">
-                <i
-                  class="fas fa-eye-slash"
-                  :class="{ 'faa-ring': !isDisabled }"
-                ></i>
-              </span>
-            </template>
-            <template #content>
-              <div style="max-width: 18.5rem">{{ hiddenReason }}</div>
-            </template>
-          </ui-popover>
-        </div>
 
-        <div class="flex-1 flex flex-col gap-1">
-          <div class="flex-1 flex items-start gap-x-2">
-            <span v-if="showTag" :class="[$style['tag'], $style[`tag-${tag}`]]"
-              >{{ t(`filters.tag_${tag.replace("-", "_")}`)
-              }}{{
-                filter.sources.length > 1 ? ` x ${filter.sources.length}` : null
-              }}</span
-            >
-            <filter-modifier-tiers :filter="filter" :item="item" />
-            <filter-modifier-item-has-empty
-              :filter="filter"
-              v-if="tradeId === 'item.has_empty_modifier'"
-            />
-          </div>
-          <filter-modifier-item-is-elemental
-            :filter="filter"
-            v-if="tradeId === 'item.elemental_dps'"
-          />
-        </div>
-
-        <stat-roll-slider
-          v-if="roll && roll.bounds"
-          class="mr-4"
-          style="width: 12.5rem"
-          v-model="sliderValue"
-          :roll="roll.value"
-          :dp="roll.dp"
-          :bounds="roll.bounds"
-        />
-        <div style="width: calc(2 * 3rem + 1px)" />
+      <!-- 右栏：本地 Roll 品质评分（% 或 —） -->
+      <div
+        class="w-11 shrink-0 text-right text-xs tabular-nums leading-none select-none"
+      >
+        <span
+          v-if="rollQuality"
+          :class="$style[`quality-${rollQuality.tier}`]"
+          >{{ rollQuality.text }}</span
+        >
       </div>
     </div>
-    <div class="flex flex-col">
-      <modifier-anointment :filter="filter" v-if="filter.oils" />
+
+    <!-- 选中后展开：紧凑内联 min/max 输入、范围滑块与特殊选项 -->
+    <div
+      v-if="showExpandedControls"
+      class="flex flex-wrap items-center justify-center gap-2 mt-1.5 px-2"
+    >
+      <div v-if="showInputs" class="flex items-center gap-1">
+        <input
+          :class="$style['rollInput']"
+          :placeholder="t('min')"
+          :min="roll?.bounds?.min"
+          :max="roll?.bounds?.max"
+          :step="changeStep"
+          type="number"
+          ref="inputMinEl"
+          v-model.number="inputMin"
+          @focus="inputFocus($event, 'min')"
+          @mousedown.right.prevent="clearInput($event, 'min')"
+          @mousewheel.stop
+        />
+        <span class="text-[#78736a] text-xs">–</span>
+        <input
+          :class="$style['rollInput']"
+          :placeholder="t('max')"
+          :min="roll?.bounds?.min"
+          :max="roll?.bounds?.max"
+          :step="changeStep"
+          type="number"
+          ref="inputMaxEl"
+          v-model.number="inputMax"
+          @focus="inputFocus($event, 'max')"
+          @mousedown.right.prevent="clearInput($event, 'max')"
+          @mousewheel.stop
+        />
+      </div>
+
+      <stat-roll-slider
+        v-if="roll && roll.bounds"
+        style="width: 10rem"
+        v-model="sliderValue"
+        :roll="roll.value"
+        :dp="roll.dp"
+        :bounds="roll.bounds"
+      />
+
+      <filter-modifier-item-has-empty
+        v-if="tradeId === 'item.has_empty_modifier'"
+        :filter="filter"
+      />
+
+      <filter-modifier-item-is-elemental
+        v-if="tradeId === 'item.elemental_dps'"
+        :filter="filter"
+      />
+
+      <modifier-anointment v-if="filter.oils" :filter="filter" />
     </div>
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent, PropType, computed, ref, nextTick } from "vue";
+import {
+  defineComponent,
+  PropType,
+  computed,
+  ref,
+  nextTick,
+  useCssModule,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import UiPopover from "@/web/ui/Popover.vue";
 import StatRollSlider from "../../ui/StatRollSlider.vue";
 import ItemModifierText from "../../ui/ItemModifierText.vue";
 import ModifierAnointment from "./FilterModifierAnointment.vue";
 import FilterModifierItemHasEmpty from "./FilterModifierItemHasEmpty.vue";
-import FilterModifierTiers from "./FilterModifierTiers.vue";
 import { AppConfig } from "@/web/Config";
 import {
   ItemCategory,
@@ -161,16 +172,17 @@ import {
   ParsedItem,
 } from "@/parser";
 import { FilterTag, StatFilter, INTERNAL_TRADE_IDS } from "./interfaces";
+import { ModifierType } from "@/parser/modifiers";
 import SourceInfo from "./SourceInfo.vue";
 import FilterModifierItemIsElemental from "./FilterModifierItemIsElemental.vue";
 import { CLIENT_STRINGS as _$ } from "@/assets/data";
+import { computeRollQuality, formatModBadge } from "./overlay-helpers";
 
 export default defineComponent({
   components: {
     ItemModifierText,
     ModifierAnointment,
     FilterModifierItemHasEmpty,
-    FilterModifierTiers,
     SourceInfo,
     StatRollSlider,
     UiPopover,
@@ -192,6 +204,8 @@ export default defineComponent({
     },
   },
   setup(props, ctx) {
+    const $style = useCssModule();
+
     const showTag = computed(
       () =>
         props.filter.tag !== FilterTag.Property &&
@@ -205,6 +219,41 @@ export default defineComponent({
             props.filter.tag === FilterTag.Pseudo)
         ),
     );
+
+    const modBadge = computed(() => formatModBadge(props.filter));
+    const rollQuality = computed(() => computeRollQuality(props.filter));
+
+    const modTextToneClass = computed(() => {
+      if (
+        props.filter.tag === FilterTag.Fractured ||
+        props.filter.sources.some(
+          (s) => s.modifier.info.type === ModifierType.Fractured,
+        )
+      ) {
+        return $style.textFractured;
+      }
+      if (
+        props.filter.tag === FilterTag.Desecrated ||
+        props.filter.sources.some(
+          (s) => s.modifier.info.type === ModifierType.Desecrated,
+        )
+      ) {
+        return $style.textDesecrated;
+      }
+      switch (props.filter.tag) {
+        case FilterTag.Implicit:
+          return $style.textImplicit;
+        case FilterTag.Augment:
+        case FilterTag.AddedAugment:
+        case FilterTag.Crafted:
+          return $style.textAugment;
+        case FilterTag.Property:
+        case FilterTag.Pseudo:
+          return $style.textProperty;
+        default:
+          return $style.textExplicit;
+      }
+    });
 
     const showAugmentNotice = computed(() => {
       if (props.filter.editorAdded) {
@@ -239,12 +288,12 @@ export default defineComponent({
         if (typeof value[0] === "number") {
           props.filter.roll!.min = value[0];
           nextTick(() => {
-            inputMinEl.value!.focus();
+            inputMinEl.value?.focus();
           });
         } else if (typeof value[1] === "number") {
           props.filter.roll!.max = value[1];
           nextTick(() => {
-            inputMaxEl.value!.focus();
+            inputMaxEl.value?.focus();
           });
         }
         props.filter.disabled = false;
@@ -270,13 +319,11 @@ export default defineComponent({
 
     function clearInput(e: MouseEvent, which: "min" | "max") {
       const target = e.target as HTMLInputElement;
-
       if (which === "min") {
         inputMin.value = "";
       } else {
         inputMax.value = "";
       }
-
       target.focus();
     }
 
@@ -301,7 +348,6 @@ export default defineComponent({
     });
 
     const inputMin = computed({
-      // this can be undefined
       get(): number | "" {
         return props.filter.roll!.min!;
       },
@@ -310,7 +356,6 @@ export default defineComponent({
       },
     });
     const inputMax = computed({
-      // this can be undefined
       get(): number | "" {
         return props.filter.roll!.max!;
       },
@@ -319,11 +364,34 @@ export default defineComponent({
       },
     });
 
+    const tradeId = computed(() => {
+      if (props.filter.tradeId.length > 0) {
+        return props.filter.tradeId[0];
+      }
+      return undefined;
+    });
+
+    const showInputs = computed(
+      () => props.filter.roll != null && !props.filter.oils,
+    );
+
+    const showExpandedControls = computed(
+      () =>
+        !props.filter.disabled &&
+        (showInputs.value ||
+          Boolean(props.filter.oils) ||
+          tradeId.value === "item.has_empty_modifier" ||
+          tradeId.value === "item.elemental_dps"),
+    );
+
     const { t } = useI18n();
 
     return {
       t,
       showTag,
+      modBadge,
+      rollQuality,
+      modTextToneClass,
       showAugmentNotice,
       showQ20Notice,
       calcQuality,
@@ -333,11 +401,9 @@ export default defineComponent({
       inputMin,
       inputMax,
       tag: computed(() => props.filter.tag),
-      // TODO: change
       changeStep: computed(() => (props.filter.roll!.dp ? 0.01 : 1)),
-      showInputs: computed(
-        () => props.filter.roll != null && !props.filter.oils,
-      ),
+      showInputs,
+      showExpandedControls,
       fontSize: computed(() => AppConfig().fontSize),
       isDisabled: computed(() => props.filter.disabled),
       shortText: computed(() => {
@@ -388,11 +454,7 @@ export default defineComponent({
             props.item.info.refName.startsWith("Time-Lost")) ||
           text.value.startsWith(_$.GRANTS_SKILL),
       ),
-      tradeId: computed(() => {
-        if (props.filter.tradeId.length > 0) {
-          return props.filter.tradeId[0];
-        }
-      }),
+      tradeId,
     };
   },
 });
@@ -400,178 +462,184 @@ export default defineComponent({
 
 <style lang="postcss" module>
 .filter {
-  @apply py-2;
-  @apply border-b border-gray-700;
+  padding: 0.22rem 0.5rem;
   display: flex;
+  flex-direction: column;
   position: relative;
+  border-radius: 0.25rem;
+  transition: background-color 0.1s ease;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.03);
+  }
+}
+
+.filterHidden {
+  opacity: 0.78;
+}
+
+.badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.tone-prefix {
+  color: #e06c6c;
+}
+.tone-suffix {
+  color: #74a6f7;
+}
+.tone-implicit {
+  color: #c7b07c;
+}
+.tone-fractured {
+  color: #e6c66d;
+}
+.tone-desecrated {
+  color: #73d684;
+}
+.tone-rune {
+  color: #82b8ff;
+}
+.tone-enchant {
+  color: #be94f5;
+}
+.tone-corrupted {
+  color: #e86363;
+}
+.tone-skill {
+  color: #5fd1c5;
+}
+.tone-pseudo {
+  color: #a8b5cf;
+}
+.tone-neutral {
+  color: #9c968b;
+}
+
+.modPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.1rem 0.45rem;
+  border-radius: 0.25rem;
+  border: 1px solid transparent;
+  line-height: 1.2rem;
+  font-size: 0.82rem;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+}
+
+.modPillActive {
+  background-color: #3d3b37 !important;
+  border-color: #787062;
+  color: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+
+  :global(.text-gray-200) {
+    color: #ffffff !important;
+  }
+}
+
+.textExplicit {
+  color: #a8bee8;
+  :global(.text-gray-200) {
+    color: #a8bee8;
+  }
+}
+.textImplicit {
+  color: #d6c59c;
+  :global(.text-gray-200) {
+    color: #d6c59c;
+  }
+}
+.textFractured {
+  color: #e6c66d;
+  :global(.text-gray-200) {
+    color: #e6c66d;
+  }
+}
+.textDesecrated {
+  color: #7ce08c;
+  :global(.text-gray-200) {
+    color: #7ce08c;
+  }
+}
+.textAugment {
+  color: #8ec5ff;
+  :global(.text-gray-200) {
+    color: #8ec5ff;
+  }
+}
+.textProperty {
+  color: #d8d3c8;
+  :global(.text-gray-200) {
+    color: #d8d3c8;
+  }
+}
+
+.quality-high {
+  color: #f0c45e;
+  font-weight: 600;
+}
+.quality-mid {
+  color: #7cd992;
+}
+.quality-low {
+  color: #a8a39a;
+}
+.quality-muted {
+  color: #6b665d;
 }
 
 .rollInput {
-  @apply bg-gray-900;
-  @apply text-gray-300;
-  @apply text-center;
-  @apply w-12;
-  @apply px-1;
-  @apply border border-transparent;
-
-  &:first-child {
-    @apply rounded-l;
-  }
-  &:last-child {
-    @apply rounded-r;
-  }
+  background-color: #141311;
+  color: #f0ece3;
+  text-align: center;
+  width: 3.1rem;
+  padding: 0.08rem 0.25rem;
+  font-size: 0.75rem;
+  border-radius: 0.2rem;
+  border: 1px solid #3c372e;
 
   &::placeholder {
-    @apply text-gray-700;
-    font-size: 0.8125rem;
+    color: #6b665d;
+    font-size: 0.72rem;
   }
 
-  /* &:not(:placeholder-shown) { @apply border-gray-600; } */
-
   &:focus {
-    @apply border-gray-500;
+    border-color: #a88e5a;
     cursor: none;
   }
 }
 
-.qualityLabel {
-  @apply text-gray-500;
-  @apply border border-gray-700;
-  @apply rounded;
-  @apply px-2;
-  @apply text-center;
-}
-
 .mods {
-  @apply border-b-4 border-gray-500;
-  background: linear-gradient(
-    to bottom,
-    theme("colors.gray.800"),
-    theme("colors.gray.900")
-  );
-  @apply -mx-4 px-4;
+  border-bottom: 2px solid #595246;
+  background: linear-gradient(to bottom, #1e1d1a, #141311);
+  padding: 0.25rem 0.75rem;
   position: absolute;
   top: 100%;
   left: 0;
   right: 0;
   pointer-events: none;
-  z-index: 10;
+  z-index: 15;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
 }
 
 .filter:not(:hover) > .mods {
   display: none;
-}
-
-.tag {
-  @apply px-1;
-  @apply rounded;
-  @apply text-xs;
-  line-height: 1;
-}
-.tag-variant {
-  @apply bg-yellow-700 text-yellow-100;
-}
-.tag-eldritch {
-  background: linear-gradient(
-    to right,
-    theme("colors.red.700"),
-    theme("colors.blue.700")
-  );
-}
-.tag-explicit-shaper,
-.tag-explicit-elder,
-.tag-explicit-crusader,
-.tag-explicit-hunter,
-.tag-explicit-redeemer,
-.tag-explicit-warlord,
-.tag-explicit-delve,
-.tag-explicit-veiled,
-.tag-explicit-incursion {
-  display: flex;
-  align-items: center;
-  @apply -mx-1 pl-0.5 gap-x-0.5 text-gray-600;
-  text-shadow: 0 0 4px theme("colors.gray.900");
-
-  &::before {
-    background-size: contain;
-    @apply w-5 h-5 -my-5;
-    content: "";
-  }
-}
-.tag-explicit-shaper::before {
-  background-image: url("/images/influence-Shaper.png");
-}
-.tag-explicit-elder::before {
-  background-image: url("/images/influence-Elder.png");
-}
-.tag-explicit-crusader::before {
-  background-image: url("/images/influence-Crusader.png");
-}
-.tag-explicit-hunter::before {
-  background-image: url("/images/influence-Hunter.png");
-}
-.tag-explicit-redeemer::before {
-  background-image: url("/images/influence-Redeemer.png");
-}
-.tag-explicit-warlord::before {
-  background-image: url("/images/influence-Warlord.png");
-}
-.tag-explicit-delve::before {
-  background-image: url("/images/delve.png");
-}
-.tag-explicit-veiled::before {
-  background-image: url("/images/veiled.png");
-}
-.tag-explicit-incursion::before {
-  background-image: url("/images/incursion.png");
-}
-
-.tag-corrupted {
-  @apply bg-red-700 text-red-100;
-}
-.tag-fractured {
-  @apply bg-yellow-400 text-black;
-}
-.tag-crafted,
-.tag-synthesised,
-.tag-rune {
-  @apply bg-blue-600 text-blue-100;
-}
-.tag-skill,
-.tag-implicit,
-.tag-explicit {
-  @apply -mx-1 text-gray-600;
-  text-shadow: 0 0 4px theme("colors.gray.900");
-}
-.tag-scourge {
-  @apply bg-orange-600 text-white;
-}
-.tag-enchant {
-  @apply bg-purple-600 text-purple-100;
-}
-.tag-pseudo {
-  @apply bg-gray-700 text-black;
-}
-
-.tag-added-rune {
-  @apply text-blue-100 relative overflow-hidden;
-
-  background: repeating-linear-gradient(
-    45deg,
-    #3182ce,
-    #3182ce 8px,
-    #1a4773 8px,
-    #1a4773 16px
-  );
-}
-.tag-sanctum {
-  @apply border;
-}
-.tag-desecrated {
-  @apply bg-green-900 text-green-100;
-}
-.tag-mutated {
-  @apply bg-rose-900 text-yellow-100;
 }
 </style>
 
@@ -581,15 +649,18 @@ export default defineComponent({
   left: 0px;
   right: 0px;
   top: 0px;
-  padding-bottom: 1px;
-  z-index: 10;
+  padding: 0.08rem 0.35rem;
+  border-radius: 0.2rem;
+  z-index: 12;
 
   .search-text:not(:hover) & {
     display: none;
   }
 
   .search-text:hover & {
-    @apply bg-gray-700;
+    background-color: #2b2925;
+    border: 1px solid #595246;
+    color: #f5f2ea;
   }
 }
 
