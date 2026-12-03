@@ -16,15 +16,27 @@ extraMetadata:
   main: "main.js"
 nsis:
   oneClick: false
+  perMachine: false
   allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
   shortcutName: "降临查价"
+  uninstallDisplayName: "降临查价 ${version}"
+  installerLanguages: ["zh_CN"]
+  language: "2052"
   artifactName: "JianglinChajia-Setup-${version}.${ext}"
 portable:
   artifactName: "JianglinChajia-${version}.${ext}"
 win:
+  icon: "build/icons/512x512.png"
   target:
-    - "nsis"
-    - "portable"
+    - target: "nsis"
+      arch: ["x64"]
+    - target: "portable"
+      arch: ["x64"]
+    - target: "zip"
+      arch: ["x64"]
+  artifactName: "JianglinChajia-${version}-win-x64.${ext}"
 linux:
   target:
     - "AppImage"
