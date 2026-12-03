@@ -1,86 +1,151 @@
 <template>
-  <div :class="[$style['filter'], { [$style['filterHidden']]: isHidden }]">
-    <div v-if="showSourceInfo" :class="$style['mods']">
-      <div class="pl-3 py-1" v-for="(source, idx) of filter.sources" :key="idx">
-        <source-info :source="source" :filter="filter" />
-      </div>
-    </div>
-
-    <!-- PoE Overlay II 三栏主行：左 分层(P/S) | 中 居中可点选词缀胶囊 | 右 本地 Roll 评分 -->
+  <div
+    :class="[
+      $style['filter'],
+      {
+        [$style['filterActive']]: !isDisabled,
+        [$style['filterHidden']]: isHidden,
+      },
+    ]"
+  >
+    <!-- 易刷风格左侧栏 + 词缀文本 + 右侧本地 Roll 评分 -->
     <div class="flex items-center gap-1.5 w-full min-w-0">
-      <!-- 左栏：前后缀 + 等阶标识 -->
-      <div class="w-14 shrink-0 flex items-center gap-1 text-xs leading-none">
-        <span
-          v-if="modBadge"
-          :class="[$style['badge'], $style[`tone-${modBadge.tone}`]]"
-          :title="
-            showTag ? t(`filters.tag_${tag.replace('-', '_')}`) : undefined
-          "
-          >{{ modBadge.label }}</span
-        >
-        <ui-popover
-          v-if="isHidden"
-          tag-name="div"
-          class="inline-flex"
-          placement="right-start"
-          boundary="#price-window"
-        >
-          <template #target>
-            <span class="text-[10px] text-[#78736a] cursor-pointer">
-              <i
-                class="fas fa-eye-slash"
-                :class="{ 'faa-ring': !isDisabled }"
-              ></i>
-            </span>
-          </template>
-          <template #content>
-            <div style="max-width: 18.5rem">{{ hiddenReason }}</div>
-          </template>
-        </ui-popover>
-      </div>
-
-      <!-- 中栏：居中词缀文本按钮（无方框复选框，点击直接高亮胶囊选中） -->
-      <div class="flex-1 min-w-0 flex justify-center">
+      <!-- 1) 易刷式彩色中文类型胶囊（支持下拉切换作用域） -->
+      <div ref="scopeMenuEl" class="relative shrink-0">
         <button
+          v-if="scopeOptions.length > 0"
           type="button"
-          :class="[
-            $style['modPill'],
-            modTextToneClass,
-            { [$style['modPillActive']]: !isDisabled },
-          ]"
-          @click="toggleFilter"
+          :class="[$style['scopeBadge'], $style[`scope-${activeTag.tone}`]]"
+          :title="t('filters.scope_switch_tip')"
+          @click.stop="scopeMenuOpen = !scopeMenuOpen"
         >
-          <img
-            v-if="showAugmentNotice"
-            :src="
-              showAugmentNotice === '%NOT_FOUND%'
-                ? '/images/404.png'
-                : showAugmentNotice
-            "
-            class="w-4 h-4 shrink-0 mr-1 inline-block align-middle"
-          />
-          <span class="search-text relative inline-flex min-w-0 max-w-full">
-            <span class="truncate"
-              ><item-modifier-text
-                :text="showShortText ? shortText : text"
-                :roll="roll?.value"
-            /></span>
-            <span class="search-text-full whitespace-pre-wrap"
-              ><item-modifier-text :text="text" :roll="roll?.value"
-            /></span>
-          </span>
-          <span
-            v-if="showQ20Notice"
-            class="ml-1 text-[10px] px-1 rounded bg-[#272521] text-[#a39e93] border border-[#3e3930] shrink-0"
-          >
-            {{ t("item.prop_quality", [calcQuality]) }}
-          </span>
+          <span>{{ t(activeTag.labelKey) }}</span>
+          <i class="fas fa-chevron-down text-[8px] ml-0.5 opacity-80" />
         </button>
+        <span
+          v-else
+          :class="[
+            $style['scopeBadge'],
+            $style['scopeStatic'],
+            $style[`scope-${activeTag.tone}`],
+          ]"
+        >
+          {{ t(activeTag.labelKey) }}
+        </span>
+
+        <!-- 下拉作用域菜单 -->
+        <div
+          v-if="scopeMenuOpen && scopeOptions.length > 0"
+          :class="$style['scopeDropdown']"
+          @click.stop
+        >
+          <button
+            v-for="opt of scopeOptions"
+            :key="opt.key"
+            type="button"
+            :class="[
+              $style['scopeOption'],
+              { [$style['scopeOptionActive']]: opt.key === activeTag.key },
+            ]"
+            @click="onSelectScope(opt)"
+          >
+            <span :class="[$style['scopeDot'], $style[`scope-${opt.tone}`]]" />
+            <span class="flex-1 text-left">{{ t(opt.labelKey) }}</span>
+            <span v-if="opt.isNative" class="text-[10px] text-[#a8997a]">{{
+              t("filters.scope_native")
+            }}</span>
+          </button>
+        </div>
       </div>
 
-      <!-- 右栏：本地 Roll 品质评分（% 或 —） -->
+      <!-- 2) 易刷式行内 ⓘ 信息图标（悬停显示词缀前后缀、来源拆解与隐藏原因） -->
       <div
-        class="w-11 shrink-0 text-right text-xs tabular-nums leading-none select-none"
+        v-if="hasInfoTooltip"
+        class="relative shrink-0 flex items-center"
+        :class="$style['infoTrigger']"
+      >
+        <span
+          class="text-[12px] text-[#7f7a70] hover:text-[#e6dfd0] cursor-help leading-none"
+        >
+          <i
+            :class="
+              isHidden
+                ? ['fas fa-eye-slash text-[11px]', { 'faa-ring': !isDisabled }]
+                : 'fas fa-info-circle'
+            "
+          />
+        </span>
+        <div :class="$style['infoCard']">
+          <div
+            v-if="isHidden"
+            class="text-[#f0c45e] text-xs mb-1 pb-1 border-b border-[#332e26]"
+          >
+            {{ hiddenReason }}
+          </div>
+          <div
+            v-for="(source, idx) of filter.sources"
+            :key="idx"
+            class="py-0.5 text-xs"
+          >
+            <source-info :source="source" :filter="filter" />
+          </div>
+          <div
+            v-if="!filter.sources.length && !isHidden"
+            class="text-xs text-[#9c968b]"
+          >
+            {{ t(activeTag.labelKey) }}
+          </div>
+        </div>
+      </div>
+
+      <!-- 3) 易刷式方框等阶徽章 [T1] / [T2] / [T3] -->
+      <span
+        v-if="modTier"
+        :class="[$style['tierBox'], $style[`tier-${modTier.level}`]]"
+        :title="tierTooltip"
+        >{{ modTier.label }}</span
+      >
+
+      <!-- 4) 词缀主体文本按钮（点击直接选中/取消选中） -->
+      <button
+        type="button"
+        :class="[
+          $style['modBtn'],
+          modTextToneClass,
+          { [$style['modBtnActive']]: !isDisabled },
+        ]"
+        @click="toggleFilter"
+      >
+        <img
+          v-if="showAugmentNotice"
+          :src="
+            showAugmentNotice === '%NOT_FOUND%'
+              ? '/images/404.png'
+              : showAugmentNotice
+          "
+          class="w-4 h-4 shrink-0 mr-1 inline-block align-middle"
+        />
+        <span class="search-text relative inline-flex min-w-0 max-w-full">
+          <span class="truncate"
+            ><item-modifier-text
+              :text="showShortText ? shortText : text"
+              :roll="roll?.value"
+          /></span>
+          <span class="search-text-full whitespace-pre-wrap"
+            ><item-modifier-text :text="text" :roll="roll?.value"
+          /></span>
+        </span>
+        <span
+          v-if="showQ20Notice"
+          class="ml-1 text-[10px] px-1 rounded bg-[#272521] text-[#a39e93] border border-[#3e3930] shrink-0"
+        >
+          {{ t("item.prop_quality", [calcQuality]) }}
+        </span>
+      </button>
+
+      <!-- 5) 右栏：本地 Roll 品质评分（% 或 —） -->
+      <div
+        class="w-9 shrink-0 text-right text-xs tabular-nums leading-none select-none"
       >
         <span
           v-if="rollQuality"
@@ -156,27 +221,30 @@ import {
   computed,
   ref,
   nextTick,
+  onBeforeUnmount,
   useCssModule,
+  watch,
 } from "vue";
 import { useI18n } from "vue-i18n";
-import UiPopover from "@/web/ui/Popover.vue";
 import StatRollSlider from "../../ui/StatRollSlider.vue";
 import ItemModifierText from "../../ui/ItemModifierText.vue";
 import ModifierAnointment from "./FilterModifierAnointment.vue";
 import FilterModifierItemHasEmpty from "./FilterModifierItemHasEmpty.vue";
 import { AppConfig } from "@/web/Config";
-import {
-  ItemCategory,
-  itemIsModifiable,
-  ItemRarity,
-  ParsedItem,
-} from "@/parser";
+import { ItemCategory, itemIsModifiable, ParsedItem } from "@/parser";
 import { FilterTag, StatFilter, INTERNAL_TRADE_IDS } from "./interfaces";
 import { ModifierType } from "@/parser/modifiers";
 import SourceInfo from "./SourceInfo.vue";
 import FilterModifierItemIsElemental from "./FilterModifierItemIsElemental.vue";
 import { CLIENT_STRINGS as _$ } from "@/assets/data";
-import { computeRollQuality, formatModBadge } from "./overlay-helpers";
+import {
+  computeRollQuality,
+  formatModTier,
+  getActiveModTag,
+  getModScopeOptions,
+  ModScopeOption,
+  switchModScope,
+} from "./overlay-helpers";
 
 export default defineComponent({
   components: {
@@ -185,7 +253,6 @@ export default defineComponent({
     FilterModifierItemHasEmpty,
     SourceInfo,
     StatRollSlider,
-    UiPopover,
     FilterModifierItemIsElemental,
   },
   emits: ["submit"],
@@ -200,28 +267,56 @@ export default defineComponent({
     },
     showSources: {
       type: Boolean,
-      required: true,
+      default: false,
     },
   },
   setup(props, ctx) {
     const $style = useCssModule();
+    const { t } = useI18n();
 
-    const showTag = computed(
-      () =>
-        props.filter.tag !== FilterTag.Property &&
-        props.filter.tradeId[0] !== "item.has_empty_modifier" &&
-        props.item.info.refName !== "Chronicle of Atzoatl" &&
-        props.item.info.refName !== "Mirrored Tablet" &&
-        props.item.info.refName !== "Filled Coffin" &&
-        !(
-          props.item.rarity === ItemRarity.Unique &&
-          (props.filter.tag === FilterTag.Explicit ||
-            props.filter.tag === FilterTag.Pseudo)
-        ),
-    );
+    const scopeMenuOpen = ref(false);
+    const scopeMenuEl = ref<HTMLElement | null>(null);
 
-    const modBadge = computed(() => formatModBadge(props.filter));
+    const onDocClick = (e: MouseEvent) => {
+      if (scopeMenuEl.value && !scopeMenuEl.value.contains(e.target as Node)) {
+        scopeMenuOpen.value = false;
+      }
+    };
+
+    watch(scopeMenuOpen, (open) => {
+      if (open) {
+        document.addEventListener("mousedown", onDocClick);
+      } else {
+        document.removeEventListener("mousedown", onDocClick);
+      }
+    });
+
+    onBeforeUnmount(() => {
+      document.removeEventListener("mousedown", onDocClick);
+    });
+
+    const activeTag = computed(() => getActiveModTag(props.filter));
+    const scopeOptions = computed(() => getModScopeOptions(props.filter));
+    const modTier = computed(() => formatModTier(props.filter));
     const rollQuality = computed(() => computeRollQuality(props.filter));
+
+    const tierTooltip = computed(() => {
+      const info = modTier.value;
+      if (!info) return undefined;
+      const tierStr = t("filters.tier", [info.tier]);
+      if (info.generation === "prefix") {
+        return `${t("filters.prefix_short")} · ${tierStr}`;
+      }
+      if (info.generation === "suffix") {
+        return `${t("filters.suffix_short")} · ${tierStr}`;
+      }
+      return tierStr;
+    });
+
+    function onSelectScope(opt: ModScopeOption) {
+      switchModScope(props.filter, opt);
+      scopeMenuOpen.value = false;
+    }
 
     const modTextToneClass = computed(() => {
       if (
@@ -384,12 +479,20 @@ export default defineComponent({
           tradeId.value === "item.elemental_dps"),
     );
 
-    const { t } = useI18n();
+    const isHidden = computed(() => props.filter.hidden != null);
+    const hasInfoTooltip = computed(
+      () => isHidden.value || props.filter.sources.length > 0,
+    );
 
     return {
       t,
-      showTag,
-      modBadge,
+      scopeMenuOpen,
+      scopeMenuEl,
+      activeTag,
+      scopeOptions,
+      modTier,
+      tierTooltip,
+      onSelectScope,
       rollQuality,
       modTextToneClass,
       showAugmentNotice,
@@ -400,7 +503,6 @@ export default defineComponent({
       sliderValue,
       inputMin,
       inputMax,
-      tag: computed(() => props.filter.tag),
       changeStep: computed(() => (props.filter.roll!.dp ? 0.01 : 1)),
       showInputs,
       showExpandedControls,
@@ -429,22 +531,9 @@ export default defineComponent({
       }),
       text,
       roll: computed(() => props.filter.roll),
-      isHidden: computed(() => props.filter.hidden != null),
+      isHidden,
+      hasInfoTooltip,
       hiddenReason: computed(() => t(props.filter.hidden!)),
-      showSourceInfo: computed(
-        () =>
-          props.showSources &&
-          props.filter.sources.length &&
-          (props.filter.option == null ||
-            (props.filter.tradeId &&
-              props.filter.tradeId.length > 0 &&
-              props.filter.tradeId[0] === "item.elemental_dps")) &&
-          (props.filter.tag === FilterTag.Pseudo ||
-            props.filter.sources.length >= 2 ||
-            props.filter.sources[0].modifier.info.name != null ||
-            props.filter.sources[0].modifier.info.tier != null ||
-            props.filter.sources[0].modifier.info.rank != null),
-      ),
       inputFocus,
       clearInput,
       toggleFilter,
@@ -462,131 +551,288 @@ export default defineComponent({
 
 <style lang="postcss" module>
 .filter {
-  padding: 0.22rem 0.5rem;
+  padding: 0.2rem 0.4rem;
   display: flex;
   flex-direction: column;
   position: relative;
   border-radius: 0.25rem;
-  transition: background-color 0.1s ease;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background-color: #1c1b18;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease;
 
   &:hover {
-    background-color: rgba(255, 255, 255, 0.03);
+    background-color: #24231f;
+    border-color: #3d382f;
   }
+}
+
+.filterActive {
+  background-color: #2a2316 !important;
+  border-color: #9e7a34 !important;
+  box-shadow: inset 0 0 0 1px rgba(230, 184, 76, 0.15);
 }
 
 .filterHidden {
   opacity: 0.78;
 }
 
-.badge {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-
-.tone-prefix {
-  color: #e06c6c;
-}
-.tone-suffix {
-  color: #74a6f7;
-}
-.tone-implicit {
-  color: #c7b07c;
-}
-.tone-fractured {
-  color: #e6c66d;
-}
-.tone-desecrated {
-  color: #73d684;
-}
-.tone-rune {
-  color: #82b8ff;
-}
-.tone-enchant {
-  color: #be94f5;
-}
-.tone-corrupted {
-  color: #e86363;
-}
-.tone-skill {
-  color: #5fd1c5;
-}
-.tone-pseudo {
-  color: #a8b5cf;
-}
-.tone-neutral {
-  color: #9c968b;
-}
-
-.modPill {
+/* 易刷风格彩色中文类型胶囊 */
+.scopeBadge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  max-width: 100%;
-  min-width: 0;
-  padding: 0.1rem 0.45rem;
-  border-radius: 0.25rem;
+  min-width: 3.1rem;
+  height: 1.32rem;
+  padding: 0 0.35rem;
+  border-radius: 0.22rem;
   border: 1px solid transparent;
-  line-height: 1.2rem;
-  font-size: 0.82rem;
-  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
   transition:
-    background-color 0.12s ease,
-    border-color 0.12s ease,
-    color 0.12s ease;
+    filter 0.12s ease,
+    border-color 0.12s ease;
 
   &:hover {
-    background-color: rgba(255, 255, 255, 0.08);
+    filter: brightness(1.16);
   }
 }
 
-.modPillActive {
-  background-color: #3d3b37 !important;
-  border-color: #787062;
-  color: #ffffff !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+.scopeStatic {
+  cursor: default;
+
+  &:hover {
+    filter: none;
+  }
+}
+
+.scope-explicit {
+  background-color: #233144;
+  border-color: #415a7d;
+  color: #c2daf7;
+}
+.scope-pseudo {
+  background-color: #4b2d6e;
+  border-color: #7d4eb3;
+  color: #ebdeff;
+}
+.scope-rune {
+  background-color: #183b42;
+  border-color: #2f7585;
+  color: #9ce8f7;
+}
+.scope-desecrated {
+  background-color: #1c382c;
+  border-color: #3b7859;
+  color: #96eab9;
+}
+.scope-fractured {
+  background-color: #423315;
+  border-color: #a38030;
+  color: #f7dc88;
+}
+.scope-implicit {
+  background-color: #3b2f1c;
+  border-color: #786036;
+  color: #ebd29b;
+}
+.scope-enchant {
+  background-color: #3a234c;
+  border-color: #734499;
+  color: #dfb8ff;
+}
+.scope-crafted {
+  background-color: #1e3352;
+  border-color: #3b649e;
+  color: #a8cfff;
+}
+.scope-corrupted {
+  background-color: #451d23;
+  border-color: #8f3844;
+  color: #f5a9b4;
+}
+.scope-skill {
+  background-color: #1a3845;
+  border-color: #35708a;
+  color: #9de0f7;
+}
+.scope-property {
+  background-color: #2b2925;
+  border-color: #4f4a41;
+  color: #c7c2b8;
+}
+.scope-any {
+  background-color: #33302a;
+  border-color: #70685a;
+  color: #f0e8d8;
+}
+
+.scopeDropdown {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  min-width: 6.4rem;
+  background-color: #1b1a17;
+  border: 1px solid #4d4538;
+  border-radius: 0.28rem;
+  padding: 0.2rem;
+  z-index: 30;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.scopeOption {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem 0.4rem;
+  border-radius: 0.2rem;
+  font-size: 0.74rem;
+  color: #d6d1c6;
+  white-space: nowrap;
+
+  &:hover {
+    background-color: #2d2a24;
+    color: #ffffff;
+  }
+}
+
+.scopeOptionActive {
+  background-color: #383228;
+  color: #f7dc88;
+  font-weight: 600;
+}
+
+.scopeDot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 0.12rem;
+  border-width: 1px;
+  border-style: solid;
+  flex-shrink: 0;
+}
+
+/* 易刷风格行内 ⓘ 信息浮层 */
+.infoTrigger {
+  &:hover .infoCard {
+    display: block;
+  }
+}
+
+.infoCard {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: calc(100% + 4px);
+  min-width: 15rem;
+  max-width: 21rem;
+  background: linear-gradient(to bottom, #201f1b, #151412);
+  border: 1px solid #595040;
+  border-radius: 0.3rem;
+  padding: 0.4rem 0.55rem;
+  z-index: 25;
+  pointer-events: none;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75);
+}
+
+/* 易刷风格方框等阶徽章 [T1] / [T2] / [T3] */
+.tierBox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.25rem;
+  padding: 0 0.24rem;
+  border-radius: 0.2rem;
+  border-width: 1px;
+  border-style: solid;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tier-t1 {
+  background-color: #362a10;
+  border-color: #d4a63f;
+  color: #f7da7c;
+}
+
+.tier-t23 {
+  background-color: #142e1e;
+  border-color: #3fa362;
+  color: #6ee398;
+}
+
+.tier-other {
+  background-color: #1f2421;
+  border-color: #4b5951;
+  color: #9bb0a3;
+}
+
+/* 词缀主体文本按钮 */
+.modBtn {
+  flex: 1 1 0%;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  text-align: left;
+  padding: 0.06rem 0.25rem;
+  border-radius: 0.2rem;
+  line-height: 1.2rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.modBtnActive {
+  color: #ffefc4 !important;
 
   :global(.text-gray-200) {
-    color: #ffffff !important;
+    color: #ffefc4 !important;
   }
 }
 
 .textExplicit {
-  color: #a8bee8;
+  color: #d6d1c6;
   :global(.text-gray-200) {
-    color: #a8bee8;
+    color: #d6d1c6;
   }
 }
 .textImplicit {
-  color: #d6c59c;
+  color: #ebd29b;
   :global(.text-gray-200) {
-    color: #d6c59c;
+    color: #ebd29b;
   }
 }
 .textFractured {
-  color: #e6c66d;
+  color: #f0cf73;
   :global(.text-gray-200) {
-    color: #e6c66d;
+    color: #f0cf73;
   }
 }
 .textDesecrated {
-  color: #7ce08c;
+  color: #8ce3a4;
   :global(.text-gray-200) {
-    color: #7ce08c;
+    color: #8ce3a4;
   }
 }
 .textAugment {
-  color: #8ec5ff;
+  color: #9ce2f7;
   :global(.text-gray-200) {
-    color: #8ec5ff;
+    color: #9ce2f7;
   }
 }
 .textProperty {
-  color: #d8d3c8;
+  color: #e6e1d6;
   :global(.text-gray-200) {
-    color: #d8d3c8;
+    color: #e6e1d6;
   }
 }
 
@@ -623,23 +869,6 @@ export default defineComponent({
     border-color: #a88e5a;
     cursor: none;
   }
-}
-
-.mods {
-  border-bottom: 2px solid #595246;
-  background: linear-gradient(to bottom, #1e1d1a, #141311);
-  padding: 0.25rem 0.75rem;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  pointer-events: none;
-  z-index: 15;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
-}
-
-.filter:not(:hover) > .mods {
-  display: none;
 }
 </style>
 

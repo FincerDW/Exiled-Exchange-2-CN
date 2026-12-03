@@ -1,24 +1,44 @@
+import type { Stat } from "@/assets/data";
 import { ModifierType } from "@/parser/modifiers";
 import { ItemCategory, ItemRarity, type ParsedItem } from "@/parser";
-import { FilterTag, StatFilter } from "./interfaces";
+import { FilterTag, INTERNAL_TRADE_IDS, StatFilter } from "./interfaces";
 import { percentRoll, percentRollDelta } from "./util";
 
-export type ModBadgeTone =
-  | "prefix"
-  | "suffix"
-  | "implicit"
-  | "fractured"
-  | "desecrated"
+export type ModTagTone =
+  | "explicit"
+  | "pseudo"
   | "rune"
+  | "desecrated"
+  | "fractured"
+  | "implicit"
   | "enchant"
+  | "crafted"
   | "corrupted"
   | "skill"
-  | "pseudo"
-  | "neutral";
+  | "property"
+  | "any";
 
-export interface ModBadge {
+export interface ActiveModTag {
+  key: ModTagTone;
+  labelKey: string;
+  tone: ModTagTone;
+}
+
+export interface ModScopeOption {
+  key: ModTagTone;
+  labelKey: string;
+  tone: ModTagTone;
+  tag: FilterTag;
+  tradeIds: string[];
+  /** 是否与物品本身该词缀的原生来源一致 */
+  isNative: boolean;
+}
+
+export interface ModTierBadge {
   label: string;
-  tone: ModBadgeTone;
+  tier: number;
+  level: "t1" | "t23" | "other";
+  generation?: "prefix" | "suffix";
 }
 
 export interface RollQuality {
@@ -26,90 +46,216 @@ export interface RollQuality {
   tier: "high" | "mid" | "low" | "muted";
 }
 
-export function formatModBadge(filter: StatFilter): ModBadge | null {
-  switch (filter.tag) {
-    case FilterTag.Property:
-      return null;
+const SCOPE_DEFS: Array<{
+  key: keyof Stat["trade"]["ids"];
+  tag: FilterTag;
+  tone: ModTagTone;
+  nativeType: ModifierType;
+}> = [
+  {
+    key: "explicit",
+    tag: FilterTag.Explicit,
+    tone: "explicit",
+    nativeType: ModifierType.Explicit,
+  },
+  {
+    key: "desecrated",
+    tag: FilterTag.Desecrated,
+    tone: "desecrated",
+    nativeType: ModifierType.Desecrated,
+  },
+  {
+    key: "fractured",
+    tag: FilterTag.Fractured,
+    tone: "fractured",
+    nativeType: ModifierType.Fractured,
+  },
+  {
+    key: "rune",
+    tag: FilterTag.Augment,
+    tone: "rune",
+    nativeType: ModifierType.Augment,
+  },
+  {
+    key: "implicit",
+    tag: FilterTag.Implicit,
+    tone: "implicit",
+    nativeType: ModifierType.Implicit,
+  },
+  {
+    key: "enchant",
+    tag: FilterTag.Enchant,
+    tone: "enchant",
+    nativeType: ModifierType.Enchant,
+  },
+  {
+    key: "crafted",
+    tag: FilterTag.Crafted,
+    tone: "crafted",
+    nativeType: ModifierType.Crafted,
+  },
+];
+
+function tagToTone(tag: FilterTag): ModTagTone {
+  switch (tag) {
+    case FilterTag.Pseudo:
+      return "pseudo";
+    case FilterTag.Augment:
+    case FilterTag.AddedAugment:
+      return "rune";
+    case FilterTag.Desecrated:
+      return "desecrated";
+    case FilterTag.Fractured:
+      return "fractured";
     case FilterTag.Implicit:
     case FilterTag.Synthesised:
     case FilterTag.Eldritch:
-      return { label: "B", tone: "implicit" };
-    case FilterTag.Augment:
-    case FilterTag.AddedAugment:
-      return { label: "R", tone: "rune" };
+      return "implicit";
     case FilterTag.Enchant:
-      return { label: "E", tone: "enchant" };
+      return "enchant";
+    case FilterTag.Crafted:
+      return "crafted";
     case FilterTag.Corrupted:
     case FilterTag.Mutated:
     case FilterTag.Scourge:
-      return { label: "C", tone: "corrupted" };
+      return "corrupted";
     case FilterTag.Skill:
-      return { label: "SK", tone: "skill" };
+      return "skill";
+    case FilterTag.Property:
+      return "property";
     default:
-      break;
+      return "explicit";
+  }
+}
+
+/** 判断当前 filter.tradeId 是否覆盖了多个不同的交易作用域（即「任意」模式） */
+function isAnyScope(filter: StatFilter): boolean {
+  if (filter.tradeId.length <= 1) return false;
+  const prefixes = new Set(
+    filter.tradeId.map((id) => id.split(".")[0]).filter(Boolean),
+  );
+  return prefixes.size >= 2;
+}
+
+export function getActiveModTag(filter: StatFilter): ActiveModTag {
+  if (isAnyScope(filter)) {
+    return {
+      key: "any",
+      labelKey: "filters.scope_any",
+      tone: "any",
+    };
+  }
+  const tone = tagToTone(filter.tag);
+  return {
+    key: tone,
+    labelKey: `filters.scope_${tone}`,
+    tone,
+  };
+}
+
+/** 返回该词缀可切换的交易作用域选项（类似易刷的外延/亵渎/破碎/符文/任意下拉） */
+export function getModScopeOptions(filter: StatFilter): ModScopeOption[] {
+  if (
+    filter.tag === FilterTag.Property ||
+    filter.tag === FilterTag.Pseudo ||
+    filter.tag === FilterTag.Skill ||
+    filter.oils != null ||
+    (filter.tradeId[0] != null &&
+      (INTERNAL_TRADE_IDS as readonly string[]).includes(filter.tradeId[0]))
+  ) {
+    return [];
   }
 
-  const parts: string[] = [];
-  let hasPrefix = false;
-  let hasSuffix = false;
+  const idsMap = filter.sources[0]?.stat?.stat?.trade?.ids;
+  if (!idsMap) return [];
+
+  const nativeTypes = new Set(filter.sources.map((s) => s.modifier.info.type));
+  const options: ModScopeOption[] = [];
+  const allUnionIds = new Set<string>();
+
+  for (const def of SCOPE_DEFS) {
+    const ids = idsMap[def.key];
+    if (!ids?.length) continue;
+    for (const id of ids) allUnionIds.add(id);
+    const isNative =
+      nativeTypes.has(def.nativeType) ||
+      (def.nativeType === ModifierType.Augment &&
+        nativeTypes.has(ModifierType.AddedAugment));
+    options.push({
+      key: def.tone,
+      labelKey: `filters.scope_${def.tone}`,
+      tone: def.tone,
+      tag: def.tag,
+      tradeIds: [...ids],
+      isNative,
+    });
+  }
+
+  if (options.length < 2) return [];
+
+  options.push({
+    key: "any",
+    labelKey: "filters.scope_any",
+    tone: "any",
+    tag: FilterTag.Explicit,
+    tradeIds: [...allUnionIds],
+    isNative: false,
+  });
+
+  return options;
+}
+
+export function switchModScope(
+  filter: StatFilter,
+  option: ModScopeOption,
+): void {
+  filter.tradeId = [...option.tradeIds];
+  if (option.key !== "any") {
+    filter.tag = option.tag;
+  } else {
+    filter.tag = FilterTag.Explicit;
+  }
+}
+
+/** 提取易刷风格方框等阶徽章（T1 金框 / T2-T3 绿框 / T4+ 灰绿框） */
+export function formatModTier(filter: StatFilter): ModTierBadge | null {
+  if (
+    filter.tag === FilterTag.Property ||
+    filter.tag === FilterTag.Pseudo ||
+    filter.tag === FilterTag.Augment ||
+    filter.tag === FilterTag.AddedAugment ||
+    filter.tag === FilterTag.Implicit ||
+    filter.tag === FilterTag.Enchant ||
+    filter.tag === FilterTag.Skill
+  ) {
+    return null;
+  }
+
+  let bestTier: number | undefined;
+  let generation: "prefix" | "suffix" | undefined;
 
   for (const src of filter.sources) {
-    const { generation, tier } = src.modifier.info;
-    if (generation === "prefix") {
-      hasPrefix = true;
-      parts.push(tier != null ? `P${tier}` : "P");
-    } else if (generation === "suffix") {
-      hasSuffix = true;
-      parts.push(tier != null ? `S${tier}` : "S");
-    } else if (tier != null) {
-      parts.push(`T${tier}`);
+    const { tier, generation: gen } = src.modifier.info;
+    if (tier == null) continue;
+    if (bestTier == null || tier < bestTier) {
+      bestTier = tier;
+      if (gen === "prefix" || gen === "suffix") {
+        generation = gen;
+      }
     }
   }
 
-  const compactParts = parts.slice(0, 2);
-  const joined = compactParts.join("+");
-  const isFractured =
-    filter.tag === FilterTag.Fractured ||
-    filter.sources.some((s) => s.modifier.info.type === ModifierType.Fractured);
-  const isDesecrated =
-    filter.tag === FilterTag.Desecrated ||
-    filter.sources.some(
-      (s) => s.modifier.info.type === ModifierType.Desecrated,
-    );
+  if (bestTier == null) return null;
 
-  if (isFractured) {
-    return {
-      label: joined ? `F·${joined}` : "F",
-      tone: "fractured",
-    };
-  }
+  const level: ModTierBadge["level"] =
+    bestTier === 1 ? "t1" : bestTier <= 3 ? "t23" : "other";
 
-  if (isDesecrated) {
-    return {
-      label: joined ? `D·${joined}` : "D",
-      tone: "desecrated",
-    };
-  }
-
-  if (compactParts.length > 0) {
-    const tone: ModBadgeTone =
-      hasPrefix && !hasSuffix
-        ? "prefix"
-        : hasSuffix && !hasPrefix
-          ? "suffix"
-          : "pseudo";
-    return { label: joined, tone };
-  }
-
-  if (filter.tag === FilterTag.Pseudo) {
-    return { label: "∑", tone: "pseudo" };
-  }
-
-  if (filter.tag === FilterTag.Crafted) {
-    return { label: "CR", tone: "rune" };
-  }
-
-  return null;
+  return {
+    label: `T${bestTier}`,
+    tier: bestTier,
+    level,
+    generation,
+  };
 }
 
 export function computeRollQuality(filter: StatFilter): RollQuality | null {

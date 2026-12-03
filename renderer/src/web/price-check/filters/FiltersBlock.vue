@@ -209,24 +209,22 @@
       </div>
 
       <div v-if="!statsVisibility.disabled">
-        <form @submit.prevent="handleStatsSubmit" class="flex flex-col gap-0.5">
+        <form @submit.prevent="handleStatsSubmit" class="flex flex-col gap-1">
           <filter-modifier
-            v-for="filter of visibleStats"
-            :key="filter.tag + '/' + filter.text"
+            v-for="(filter, idx) of visibleStats"
+            :key="'vis/' + idx + '/' + filter.statRef + '/' + filter.text"
             :filter="filter"
             :item="item"
-            :show-sources="showFilterSources"
             @submit="handleStatsSubmit"
           />
 
           <template v-if="showHidden && hiddenStats.length">
             <div class="my-1 border-t border-dashed border-[#332e26]" />
             <filter-modifier
-              v-for="filter of hiddenStats"
-              :key="'hidden/' + filter.tag + '/' + filter.text"
+              v-for="(filter, idx) of hiddenStats"
+              :key="'hid/' + idx + '/' + filter.statRef + '/' + filter.text"
               :filter="filter"
               :item="item"
-              :show-sources="showFilterSources"
               @submit="handleStatsSubmit"
             />
           </template>
@@ -355,16 +353,6 @@
             : t("filters.exact_range")
         }}</span>
       </button>
-
-      <button
-        type="button"
-        class="text-[#78736a] hover:text-[#d6d1c6] ml-1"
-        :class="{ 'text-[#f0c45e]': showFilterSources }"
-        :title="t('filters.mods_toggle')"
-        @click="showFilterSources = !showFilterSources"
-      >
-        <i class="fas fa-info-circle text-xs" />
-      </button>
     </div>
   </div>
 </template>
@@ -438,7 +426,6 @@ export default defineComponent({
     const $style = useCssModule();
     const statsVisibility = shallowReactive({ disabled: false });
     const showHidden = shallowRef(false);
-    const showFilterSources = shallowRef(false);
 
     // 每个预设各自记录当前容差：预设的筛选数值是分别创建的，切换预设不能共用同一个标签
     const toleranceByPreset = shallowRef<Record<string, number>>({});
@@ -598,7 +585,6 @@ export default defineComponent({
       t,
       statsVisibility,
       showHidden,
-      showFilterSources,
       tolerancePct,
       corrupted,
       hasBottomStatus,
