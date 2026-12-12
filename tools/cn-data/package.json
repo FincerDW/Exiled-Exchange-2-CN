@@ -9,7 +9,7 @@
     "sync": "npm run export && npm run build && npm --prefix ../../renderer run make-index-files"
   },
   "dependencies": {
-    "pathofexile-dat": "^2.6.0",
-    "pathofexile-dat-schema": "^2.0.0"
+    "pathofexile-dat": "^16.1.1",
+    "pathofexile-dat-schema": "^8.0.0"
   }
 }

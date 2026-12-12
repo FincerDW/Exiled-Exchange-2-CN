@@ -893,38 +893,42 @@ export function createTradeRequest(
 
   // Meta internal stuff, crafting as empty and setting dps/pdps/edps
   for (const stat of stats) {
+    if (!stat.tradeId?.length) continue;
+
     if (stat.tradeId[0] === "item.has_empty_modifier") {
-      const TARGET_ID = {
-        EMPTY_MODIFIERS: pseudoStatByRef(
-          TOTAL_MODS_TEXT.EMPTY_MODIFIERS[stat.option!.value],
-        )!.trade.ids[ModifierType.Pseudo][0],
-      };
-      const emptyRoll = stat.roll!;
-      query.stats.push({
-        type: "count",
-        value: { min: 1, max: 1 },
-        disabled: stat.disabled,
-        filters: [
-          {
-            id: TARGET_ID.EMPTY_MODIFIERS,
-            value: { ...getMinMax(emptyRoll) },
-            disabled: stat.disabled,
-          },
-        ],
-      });
+      const emptyModId = pseudoStatByRef(
+        TOTAL_MODS_TEXT.EMPTY_MODIFIERS[stat.option!.value],
+      )?.trade.ids[ModifierType.Pseudo]?.[0];
+      if (emptyModId) {
+        const emptyRoll = stat.roll!;
+        query.stats.push({
+          type: "count",
+          value: { min: 1, max: 1 },
+          disabled: stat.disabled,
+          filters: [
+            {
+              id: emptyModId,
+              value: { ...getMinMax(emptyRoll) },
+              disabled: stat.disabled,
+            },
+          ],
+        });
+      }
     } else if (
       // https://github.com/SnosMe/awakened-poe-trade/issues/758
       item.category === ItemCategory.Flask &&
       stat.statRef === "#% increased Charge Recovery" &&
       !stats.some((s) => s.statRef === "#% increased effect")
     ) {
-      const reducedEffectId = resolveFirstStatRef("#% increased effect")!.trade
-        .ids[ModifierType.Explicit][0];
-      query.stats.push({
-        type: "not",
-        disabled: stat.disabled,
-        filters: [{ id: reducedEffectId, disabled: stat.disabled }],
-      });
+      const reducedEffectId = resolveFirstStatRef("#% increased effect")?.trade
+        .ids[ModifierType.Explicit]?.[0];
+      if (reducedEffectId) {
+        query.stats.push({
+          type: "not",
+          disabled: stat.disabled,
+          filters: [{ id: reducedEffectId, disabled: stat.disabled }],
+        });
+      }
     }
 
     if (stat.disabled) continue;
@@ -939,13 +943,13 @@ export function createTradeRequest(
           .flat()
           .map((id) => ({ id }));
       const fireIds = mapIds(
-        resolveFirstStatRef("Adds # to # Fire Damage")!.trade.ids,
+        resolveFirstStatRef("Adds # to # Fire Damage")?.trade.ids ?? {},
       );
       const coldIds = mapIds(
-        resolveFirstStatRef("Adds # to # Cold Damage")!.trade.ids,
+        resolveFirstStatRef("Adds # to # Cold Damage")?.trade.ids ?? {},
       );
       const lightningIds = mapIds(
-        resolveFirstStatRef("Adds # to # Lightning Damage")!.trade.ids,
+        resolveFirstStatRef("Adds # to # Lightning Damage")?.trade.ids ?? {},
       );
 
       const selectedType = stat.option!.value as ItemIsElementalModifier;
@@ -1207,7 +1211,9 @@ export function createTradeRequest(
     }
   }
 
-  stats = stats.filter((stat) => !INTERNAL_TRADE_IDS.includes(stat.tradeId[0]));
+  stats = stats.filter(
+    (stat) => stat.tradeId?.length && !INTERNAL_TRADE_IDS.includes(stat.tradeId[0]),
+  );
 
   // if (filters.influences) {
   //   for (const influence of filters.influences) {
@@ -1456,13 +1462,14 @@ export async function requestResults(
       id: result.id,
       itemLevel:
         result.item.properties?.find((prop) => prop.type === 78)
-          ?.values[0][0] ?? String(result.item.ilvl),
+          ?.values?.[0]?.[0] ??
+        (result.item.ilvl != null ? String(result.item.ilvl) : undefined),
       stackSize: result.item.stackSize,
       corrupted: result.item.corrupted,
       quality: result.item.properties?.find((prop) => prop.type === 6)
-        ?.values[0][0],
+        ?.values?.[0]?.[0],
       level: result.item.properties?.find((prop) => prop.type === 5)
-        ?.values[0][0],
+        ?.values?.[0]?.[0],
       gemSockets: result.item.gemSockets?.length
         ? result.item.gemSockets?.length
         : result.item.socketedItems
@@ -1878,21 +1885,30 @@ function buildNameBlock(
           block.push({
             text: "item.armour",
             value: extended.ar!,
-            color: useColor(extended.ar_aug) || values[0][1],
+            color:
+              useColor(extended.ar_aug) ||
+              values?.[0]?.[1] ||
+              TradeNumberColors.White,
           });
           continue;
         case TradePropType.ArmourEvasion:
           block.push({
             text: "item.evasion_rating",
             value: extended.ev!,
-            color: useColor(extended.ev_aug) || values[0][1],
+            color:
+              useColor(extended.ev_aug) ||
+              values?.[0]?.[1] ||
+              TradeNumberColors.White,
           });
           continue;
         case TradePropType.ArmourEnergyShield:
           block.push({
             text: "item.energy_shield",
             value: extended.es!,
-            color: useColor(extended.es_aug) || values[0][1],
+            color:
+              useColor(extended.es_aug) ||
+              values?.[0]?.[1] ||
+              TradeNumberColors.White,
           });
           continue;
 
@@ -1900,7 +1916,10 @@ function buildNameBlock(
           block.push({
             text: "item.runic_ward",
             value: extended.ward!,
-            color: useColor(extended.ward_aug) || values[0][1],
+            color:
+              useColor(extended.ward_aug) ||
+              values?.[0]?.[1] ||
+              TradeNumberColors.White,
           });
           continue;
 
@@ -1997,13 +2016,13 @@ function buildItemProps(
     });
   }
   if (requirements && requirements.length) {
-    let value = requirements[0].values[0][0];
+    let value = requirements[0].values?.[0]?.[0] ?? "";
 
     if (requirements.length > 1) {
       value = parseAffixStrings(
         `${value}, ${requirements
           .slice(1)
-          .map((r) => `${r.values[0][0]} ${r.name}`)
+          .map((r) => `${r.values?.[0]?.[0] ?? ""} ${r.name}`)
           .join(", ")}`,
       );
     }
@@ -2027,8 +2046,8 @@ function buildGrantSkillBlock(
   for (const skill of skills) {
     block.push({
       text: `${parseAffixStrings(skill.name)}: `,
-      value: parseAffixStrings(skill.values[0][0]),
-      color: skill.values[0][1],
+      value: parseAffixStrings(skill.values?.[0]?.[0] ?? ""),
+      color: skill.values?.[0]?.[1] ?? TradeNumberColors.White,
     });
   }
 

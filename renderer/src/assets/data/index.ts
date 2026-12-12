@@ -316,10 +316,11 @@ export function pseudoStatByRef(ref: string): Stat | undefined {
   return statOrGroup;
 }
 
-export function resolveFirstStatRef(ref: string): Stat {
-  const statOrGroup = STAT_BY_REF_V2(ref)!;
+export function resolveFirstStatRef(ref: string): Stat | undefined {
+  const statOrGroup = STAT_BY_REF_V2(ref);
+  if (!statOrGroup) return undefined;
   const dbStats = "stats" in statOrGroup ? statOrGroup.stats : [statOrGroup];
-  return dbStats.filter((stat) => stat.ref === ref)[0];
+  return dbStats.find((stat) => stat.ref === ref);
 }
 
 // assertion, to avoid regressions in stats.ndjson

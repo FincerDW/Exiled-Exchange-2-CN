@@ -124,6 +124,7 @@ export function useTradeApi() {
       }
       await fetchMore();
     } catch (err) {
+      console.error("[trade-api] search failed:", err);
       error.value = (err as Error).message;
     }
   }

@@ -7,9 +7,16 @@ import {
 } from "@/web/price-check/trade/currency-display";
 import {
   PricingResult,
+  createTradeRequest,
   requestResults,
   requestTradeWhisper,
 } from "@/web/price-check/trade/pathofexile-trade";
+import {
+  FilterTag,
+  ItemIsElementalModifier,
+} from "@/web/price-check/filters/interfaces";
+import { ItemCategory, ItemRarity } from "@/parser";
+import { createVirtualItem } from "@/parser/ParsedItem";
 import {
   RATE_LIMIT_RULES,
   TENCENT_LOGIN_MESSAGE,
@@ -153,6 +160,74 @@ describe("currency-display & estimate", () => {
       ]),
     ).toBeNull();
   });
+
+  it("builds trade request safely when stats contain empty tradeId or elemental_dps", () => {
+    const item = createVirtualItem({
+      rarity: ItemRarity.Rare,
+      category: ItemCategory.Bow,
+      info: {
+        name: "双弦弓",
+        refName: "Dualstring Bow",
+        namespace: "ITEM",
+        icon: "",
+        tags: [],
+        w: 2,
+        h: 4,
+      },
+      rawText: "",
+    });
+    const req = createTradeRequest(
+      {
+        searchExact: { name: "", baseType: "双弦弓", category: ItemCategory.Bow },
+        trade: {
+          offline: false,
+          onlineInLeague: false,
+          listingType: "securable",
+          listed: null,
+          currency: null,
+          league: "瓦尔克拉斯征服者",
+          collapseListings: "api",
+        },
+      },
+      [
+        {
+          tradeId: [],
+          statRef: "Missing Trade Id",
+          text: "Missing Trade Id",
+          tag: FilterTag.Explicit,
+          sources: [],
+          disabled: false,
+        },
+        {
+          tradeId: undefined as unknown as string[],
+          statRef: "Undefined Trade Id",
+          text: "Undefined Trade Id",
+          tag: FilterTag.Explicit,
+          sources: [],
+          disabled: false,
+        },
+        {
+          tradeId: ["item.elemental_dps"],
+          statRef: "Elemental DPS: #",
+          text: "Elemental DPS: #",
+          tag: FilterTag.Property,
+          sources: [],
+          option: { value: ItemIsElementalModifier.Lightning },
+          roll: {
+            value: 55,
+            min: 50,
+            max: "",
+            default: { min: 50, max: 55 },
+            dp: false,
+            isNegated: false,
+          },
+          disabled: false,
+        },
+      ],
+      item,
+    );
+    expect(req.query.stats.some((g) => g.type === "not")).toBe(true);
+  });
 });
 
 describe("requestTradeWhisper & fetch token extraction", () => {
@@ -281,5 +356,65 @@ describe("requestTradeWhisper & fetch token extraction", () => {
     expect(results[0].hideoutToken).toBe("ht-xyz");
     expect(results[0].whisperToken).toBe("wt-xyz");
     expect(results[0].whisper).toContain("@Seller");
+  });
+
+  it("handles empty property values[] safely without throwing reading '0'", async () => {
+    vi.spyOn(Host, "proxy").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          result: [
+            {
+              id: "listing-empty-props",
+              item: {
+                ilvl: 82,
+                identified: true,
+                corrupted: false,
+                baseType: "重革腰带",
+                typeLine: "重革腰带",
+                name: "",
+                rarity: "Rare",
+                properties: [
+                  { name: "物品等级", values: [], displayMode: 0, type: 78 },
+                  { name: "品质", values: [], displayMode: 0, type: 6 },
+                  { name: "等级", values: [], displayMode: 0, type: 5 },
+                ],
+                requirements: [
+                  { name: "需求", values: [], displayMode: 0 },
+                ],
+                grantedSkills: [
+                  { name: "获得技能: 等级 10", values: [], displayMode: 0 },
+                ],
+                sockets: [],
+                icon: "",
+                w: 2,
+                h: 1,
+                extended: {},
+              },
+              listing: {
+                indexed: new Date().toISOString(),
+                price: { amount: 5, currency: "exalted", type: "~price" },
+                account: {
+                  name: "Seller#2",
+                  lastCharacterName: "WarriorCN",
+                  online: { league: "瓦尔克拉斯征服者" },
+                },
+              },
+            },
+          ],
+        }),
+        {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        },
+      ),
+    );
+
+    const results = await requestResults("query-empty-props", ["listing-empty-props"], {
+      accountName: "Me#0",
+    });
+    expect(results).toHaveLength(1);
+    expect(results[0].itemLevel).toBe("82");
+    expect(results[0].quality).toBeUndefined();
+    expect(results[0].level).toBeUndefined();
   });
 });

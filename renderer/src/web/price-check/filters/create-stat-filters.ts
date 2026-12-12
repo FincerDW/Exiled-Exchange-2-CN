@@ -372,9 +372,9 @@ export function calculatedStatToFilter(
   if (stat.trade.option) {
     filter = {
       tradeId:
-        stat.trade.ids[
+        stat.trade.ids?.[
           type === ModifierType.AddedAugment ? ModifierType.Augment : type
-        ],
+        ] ?? [],
       statRef: stat.ref,
       text:
         roll?.option === roll?.value
@@ -393,9 +393,9 @@ export function calculatedStatToFilter(
 
   filter ??= {
     tradeId:
-      stat.trade.ids[
+      stat.trade.ids?.[
         type === ModifierType.AddedAugment ? ModifierType.Augment : type
-      ],
+      ] ?? [],
     statRef: stat.ref,
     text: translation.string,
     tag: type as unknown as FilterTag,

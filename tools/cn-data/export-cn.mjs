@@ -1,14 +1,17 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
-import { fileURLToPath } from "node:url";
-import * as loaders from "pathofexile-dat/dist/cli/bundle-loaders.js";
-import { exportFiles } from "pathofexile-dat/dist/cli/export-files.js";
-import { exportAllRows } from "pathofexile-dat/dist/cli/export-tables.js";
-import { getHeaderLength } from "pathofexile-dat/dist/dat/header.js";
-import { readDatFile } from "pathofexile-dat/dist/dat/dat-file.js";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { SCHEMA_URL, ValidFor } from "pathofexile-dat-schema";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const datPkgUrl = (subpath) =>
+  pathToFileURL(path.join(__dirname, "node_modules", "pathofexile-dat", subpath)).href;
+const loaders = await import(datPkgUrl("dist/cli/bundle-loaders.js"));
+const { exportFiles } = await import(datPkgUrl("dist/cli/export-files.js"));
+const { exportAllRows } = await import(datPkgUrl("dist/cli/export-tables.js"));
+const { getHeaderLength } = await import(datPkgUrl("dist/dat/header.js"));
+const { readDatFile } = await import(datPkgUrl("dist/dat/dat-file.js"));
+
 const repoRoot = path.resolve(__dirname, "..", "..");
 const outDir = path.join(__dirname, ".cache");
 const gameDir =
