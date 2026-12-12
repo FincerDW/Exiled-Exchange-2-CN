@@ -519,7 +519,7 @@ let optionMatched = 0;
 let tradeFallback = 0;
 let enFallback = 0;
 
-for (const stat of enStats) {
+function translateSingleStat(stat) {
   const copy = JSON.parse(JSON.stringify(stat));
   const allTradeIds = Object.values(stat.trade?.ids || {}).flat();
 
@@ -551,8 +551,7 @@ for (const stat of enStats) {
       newMatchers.sort((a, b) => a.value - b.value);
       copy.matchers = newMatchers;
       optionMatched++;
-      outStats.push(copy);
-      continue;
+      return copy;
     }
   }
 
@@ -569,8 +568,7 @@ for (const stat of enStats) {
         },
       ];
       csdMatched++;
-      outStats.push(copy);
-      continue;
+      return copy;
     }
   }
 
@@ -580,8 +578,7 @@ for (const stat of enStats) {
     if (hit) {
       copy.matchers = [{ string: hit.text }];
       tradeFallback++;
-      outStats.push(copy);
-      continue;
+      return copy;
     }
   }
 
@@ -591,8 +588,7 @@ for (const stat of enStats) {
     if (cnName) {
       copy.matchers = [{ string: cnName }];
       tradeFallback++;
-      outStats.push(copy);
-      continue;
+      return copy;
     }
   }
 
@@ -632,17 +628,37 @@ for (const stat of enStats) {
     }
   }
 
-  outStats.push(copy);
+  return copy;
 }
 
-// Keep EVERY ref row from en/stats.ndjson so STAT_BY_REF never misses a ref.
-// When multiple non-option stats share an identical matcher string in Simplified Chinese
+for (const entry of enStats) {
+  if ("stats" in entry) {
+    outStats.push({
+      resolve: JSON.parse(JSON.stringify(entry.resolve)),
+      stats: entry.stats.map(translateSingleStat),
+    });
+  } else {
+    outStats.push(translateSingleStat(entry));
+  }
+}
+
+// Keep EVERY ref row from en/stats.ndjson so STAT_BY_REF_V2 never misses a ref.
+// When multiple non-option single stats share an identical matcher string in Simplified Chinese
 // (with compatible inverted flag), merge their trade.ids into each sharing stat so
-// STAT_BY_MATCH_STR always carries all matching trade IDs without dropping any ref.
+// STAT_BY_MATCH_STR_V2 always carries all matching trade IDs without dropping any ref.
+const flatStats = [];
+for (const entry of outStats) {
+  if ("stats" in entry) {
+    for (const s of entry.stats) flatStats.push(s);
+  } else {
+    flatStats.push(entry);
+  }
+}
+
 const matcherToIndices = new Map();
-for (let i = 0; i < outStats.length; i++) {
-  if (outStats[i].trade?.option) continue;
-  for (const m of outStats[i].matchers) {
+for (let i = 0; i < flatStats.length; i++) {
+  if (flatStats[i].trade?.option) continue;
+  for (const m of flatStats[i].matchers) {
     const key = m.string;
     if (!matcherToIndices.has(key)) matcherToIndices.set(key, new Set());
     matcherToIndices.get(key).add(i);
@@ -653,14 +669,14 @@ let mergedPairs = 0;
 for (const indices of matcherToIndices.values()) {
   if (indices.size <= 1) continue;
   const arr = [...indices];
-  const first = outStats[arr[0]];
+  const first = flatStats[arr[0]];
   const compatible = arr.filter(
-    (idx) => Boolean(outStats[idx].trade?.inverted) === Boolean(first.trade?.inverted),
+    (idx) => Boolean(flatStats[idx].trade?.inverted) === Boolean(first.trade?.inverted),
   );
   if (compatible.length <= 1) continue;
   const combinedIds = {};
   for (const idx of compatible) {
-    for (const [modType, ids] of Object.entries(outStats[idx].trade?.ids || {})) {
+    for (const [modType, ids] of Object.entries(flatStats[idx].trade?.ids || {})) {
       if (!combinedIds[modType]) combinedIds[modType] = [];
       for (const id of ids) {
         if (!combinedIds[modType].includes(id)) combinedIds[modType].push(id);
@@ -668,13 +684,18 @@ for (const indices of matcherToIndices.values()) {
     }
   }
   for (const idx of compatible) {
-    outStats[idx].trade.ids = JSON.parse(JSON.stringify(combinedIds));
+    flatStats[idx].trade.ids = JSON.parse(JSON.stringify(combinedIds));
   }
   mergedPairs += compatible.length - 1;
 }
 
+const statEntryKey = (entry) => ("stats" in entry ? entry.stats[0].ref : entry.ref);
 const finalStats = outStats;
-finalStats.sort((a, b) => (a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0));
+finalStats.sort((a, b) => {
+  const ka = statEntryKey(a);
+  const kb = statEntryKey(b);
+  return ka < kb ? -1 : ka > kb ? 1 : 0;
+});
 
 fs.writeFileSync(
   path.join(OUT_DIR, "stats.ndjson"),
@@ -687,7 +708,7 @@ console.log(
 
 // Build tradeId -> CN matcher lookup for item augments
 const cnStatMatcherByTradeId = new Map();
-for (const s of finalStats) {
+for (const s of flatStats) {
   const firstMatcher = s.matchers[0]?.string;
   if (!firstMatcher) continue;
   for (const ids of Object.values(s.trade?.ids || {})) {

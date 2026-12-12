@@ -5,8 +5,24 @@
       <div
         class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-6"
       >
+        <button
+          v-if="
+            filters.rarity?.value === 'magic' ||
+            filters.rarity?.value === 'normal'
+          "
+          type="button"
+          class="px-2 py-px rounded text-xs font-medium border transition-colors"
+          :class="
+            filters.rarity.disabled
+              ? 'bg-[#1b1a17] border-[#2d2922] text-[#6d685f] hover:border-[#4f493e]'
+              : ['bg-[#272521] border-[#3e3930] hover:border-[#635b4c]', rarityTextClass]
+          "
+          @click="filters.rarity.disabled = !filters.rarity.disabled"
+        >
+          {{ t("filters.rarity_label") }}: {{ rarityBadgeText }}
+        </button>
         <span
-          v-if="rarityBadgeText"
+          v-else-if="rarityBadgeText"
           class="px-2 py-px rounded text-xs font-medium bg-[#272521] border border-[#3e3930]"
           :class="rarityTextClass"
         >
@@ -292,7 +308,13 @@
         "
         @click="corrupted = !corrupted"
       >
-        {{ corrupted ? t("item.corrupted") : t("item.not_corrupted") }}
+        {{
+          !corrupted
+            ? t("item.not_corrupted")
+            : filters.corrupted.twice
+              ? t("item.twice_corrupted")
+              : t("item.corrupted")
+        }}
       </button>
       <filter-btn-logical
         v-if="filters.mirrored"

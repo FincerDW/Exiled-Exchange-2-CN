@@ -152,7 +152,7 @@ export default defineComponent({
         return props.filters.trade.currency ?? "";
       },
       set(val) {
-        props.filters.trade.currency = val || undefined;
+        props.filters.trade.currency = val || null;
       },
     });
 
@@ -161,7 +161,7 @@ export default defineComponent({
         return props.filters.trade.listed ?? "";
       },
       set(val) {
-        props.filters.trade.listed = val || undefined;
+        props.filters.trade.listed = val || null;
       },
     });
 
@@ -176,7 +176,8 @@ export default defineComponent({
         Boolean(
           (props.filters.trade.listed &&
             ["1day", "3days", "1week"].includes(props.filters.trade.listed)) ||
-            props.filters.trade.currency,
+            (props.filters.trade.currency &&
+              props.filters.trade.currency !== "chaos_divine"),
         ),
     };
   },

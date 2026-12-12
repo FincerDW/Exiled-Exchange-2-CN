@@ -119,7 +119,7 @@ describe("Simplified Chinese (cmn-Hans) real client parsing & trade requests", (
     expect(item.info.refName).toBe("Headhunter");
     expect(item.itemLevel).toBe(80);
     expect(item.requires?.level).toBe(50);
-    expect(item.isCorrupted).toBe(true);
+    expect(item.isCorrupted).toBeTruthy();
     expect(item.unknownModifiers).toEqual([]);
 
     const lifeStat = item.statsByType.find(
@@ -136,7 +136,7 @@ describe("Simplified Chinese (cmn-Hans) real client parsing & trade requests", (
       activateStockFilter: false,
       searchStatRange: 10,
       useEn: false,
-      currency: undefined,
+      currency: null,
       listingType: "securable",
       defaultAllSelected: false,
     });
@@ -164,7 +164,7 @@ describe("Simplified Chinese (cmn-Hans) real client parsing & trade requests", (
     expect(item.armourEV).toBeUndefined();
     expect(item.armourES).toBeUndefined();
     expect(item.augmentSockets?.current).toBe(2);
-    expect(item.isCorrupted).toBe(true);
+    expect(item.isCorrupted).toBeTruthy();
     expect(item.unknownModifiers).toEqual([]);
 
     const runeStats = item.statsByType.filter(
@@ -217,7 +217,7 @@ describe("Simplified Chinese (cmn-Hans) real client parsing & trade requests", (
       activateStockFilter: false,
       searchStatRange: 10,
       useEn: false,
-      currency: undefined,
+      currency: null,
       listingType: "securable",
       defaultAllSelected: true,
     });
@@ -256,5 +256,13 @@ describe("Simplified Chinese (cmn-Hans) real client parsing & trade requests", (
       (s) => s.statRef === "Adds # to # Fire damage to Attacks",
     );
     expect(fireFilter?.text).toBe("攻击附加 # - # 基础火焰伤害");
+  });
+
+  it("parses twice corrupted CN item properly", () => {
+    const twiceCorruptedText = CN_HEADHUNTER.replace("被腐化", "双重腐化");
+    const res = parseClipboard(twiceCorruptedText);
+    expect(res.isOk()).toBe(true);
+    const item = res._unsafeUnwrap();
+    expect(item.isCorrupted).toEqual({ twice: true });
   });
 });

@@ -96,6 +96,7 @@
     "info": "物品信息",
     "corrupted": "被腐化",
     "not_corrupted": "未腐化",
+    "twice_corrupted": "双重腐化",
     "mod_tier": "等阶：{0}",
     "mod_rank": "等级：{0}",
     "mod_grade": "等阶：{0}",
@@ -461,6 +462,7 @@
     "tip_number_header": "提示 #{0}",
     "enable_alphas": "启用实验性功能",
     "alpha_library": "物品数据收集",
+    "alpha_beta_coe": "使用 beta.craftofexile.com",
     "read_client_log": "允许读取 Client.txt 日志",
     "client_log_explain": "用于检测区域切换与角色升级。",
     "preferred_trade_site": "交易网站",
@@ -486,6 +488,7 @@
     "select_stock": "默认勾选库存筛选",
     "show_prediction": "显示价格预测",
     "remember_currency": "记住标价通货筛选",
+    "default_settings": "默认使用以下搜索设置：",
     "remember_listing": "记住挂单状态筛选",
     "remember_listing_note": "仅建议熟悉筛选模式的用户开启。",
     "use_tooltip_hover": "悬停价格行时预览在售装备",
@@ -507,7 +510,8 @@
     "show_suggest_warning_help": "提示并显示说明",
     "show_volume": "显示每小时通货交易量：",
     "warn_advanced": "高级选项，如无异常无需修改",
-    "initial_delay": "按下查价热键后的剪贴板读取延迟"
+    "initial_delay": "按下查价热键后的剪贴板读取延迟",
+    "saved_augments": "已保存的符文（点击 X 移除）"
   },
   "poe2_new": {
     "beta_warning": "PoE2 国服全功能适配测试中。",
@@ -580,7 +584,7 @@
   "item_editor": {
     "save_type": "保存范围：",
     "caster_weapon": "法系武器",
-    "marital_weapon": "攻击武器",
+    "martial_weapon": "武术武器",
     "sceptre": "短杖",
     "armour": "护甲",
     "all": "默认",

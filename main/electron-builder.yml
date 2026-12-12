@@ -8,6 +8,9 @@ publish:
   owner: "FincerDW"
   repo: "Exiled-Exchange-2-CN"
 npmRebuild: false
+toolsets:
+  appimage: 1.0.3
+artifactBuildCompleted: "build/apprun-patch.test.mjs"
 files:
   - "package.json"
   - from: "dist"
