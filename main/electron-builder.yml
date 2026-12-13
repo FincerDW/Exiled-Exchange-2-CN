@@ -33,8 +33,10 @@ nsis:
   artifactName: "JianglinChajia-Setup-${version}.${ext}"
 portable:
   artifactName: "JianglinChajia-${version}.${ext}"
+  requestExecutionLevel: "admin"
 win:
   icon: "build/icons/512x512.png"
+  requestedExecutionLevel: "requireAdministrator"
   target:
     - target: "nsis"
       arch: ["x64"]
