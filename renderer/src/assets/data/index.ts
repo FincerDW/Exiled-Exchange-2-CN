@@ -598,6 +598,10 @@ async function loadTradeData() {
       }
     } else if (rarity === ItemRarity.Unique) {
       if (name && items.has(`${name} ${baseType}`)) {
+        const resolvedBase = baseType
+          ? (ITEM_BY_REF("ITEM", baseType)?.[0] ??
+            ITEM_BY_TRANSLATED("ITEM", baseType)?.[0])
+          : undefined;
         base = {
           name: name,
           refName: name,
@@ -605,7 +609,7 @@ async function loadTradeData() {
           icon: "%NOT_FOUND%",
           tags: [],
           unique: {
-            base: baseType!,
+            base: resolvedBase?.refName ?? baseType!,
           },
         };
       }

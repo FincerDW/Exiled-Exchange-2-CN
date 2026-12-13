@@ -689,6 +689,146 @@ for (const indices of matcherToIndices.values()) {
   mergedPairs += compatible.length - 1;
 }
 
+const coveredTradeIds = new Set();
+const existingSingleStatByMatcher = new Map();
+const existingStatsByHashSuffix = new Map();
+const filterGroupByMatcher = new Map();
+const allExistingMatchers = new Set();
+
+for (const entry of outStats) {
+  const isGroup = "stats" in entry;
+  const list = isGroup ? entry.stats : [entry];
+  for (const s of list) {
+    for (const ids of Object.values(s.trade?.ids || {})) {
+      for (const id of ids) {
+        const baseId = id.split("|")[0];
+        coveredTradeIds.add(baseId);
+        const dotIdx = baseId.indexOf(".");
+        if (dotIdx !== -1 && !s.trade?.option) {
+          const suffix = baseId.slice(dotIdx + 1);
+          if (!existingStatsByHashSuffix.has(suffix)) existingStatsByHashSuffix.set(suffix, []);
+          existingStatsByHashSuffix.get(suffix).push(s);
+        }
+      }
+    }
+    for (const m of s.matchers) {
+      if (m.string) allExistingMatchers.add(m.string);
+      if (m.advanced) allExistingMatchers.add(m.advanced);
+      if (!isGroup && !s.trade?.option && m.string && !existingSingleStatByMatcher.has(m.string)) {
+        existingSingleStatByMatcher.set(m.string, s);
+      }
+      if (isGroup && entry.resolve?.strat === "filter" && m.string && !filterGroupByMatcher.has(m.string)) {
+        filterGroupByMatcher.set(m.string, entry);
+      }
+    }
+  }
+}
+
+const missingStatGroups = new Map();
+for (const group of tradeCnStats.result) {
+  if (group.id === "pseudo") continue;
+  for (const entry of group.entries) {
+    if (!entry.id || !entry.text) continue;
+    if (entry.id.includes("|") || entry.option) continue;
+    const baseId = entry.id.split("|")[0];
+    if (coveredTradeIds.has(baseId)) continue;
+
+    let normText = entry.text;
+    if (normText.startsWith("+")) normText = normText.slice(1);
+    normText = normText.replace(/(^|\s)\+#/g, "$1#");
+
+    if (!missingStatGroups.has(normText)) {
+      missingStatGroups.set(normText, { text: normText, ids: {}, hashes: new Set() });
+    }
+    const bucket = missingStatGroups.get(normText);
+    const modType = entry.type || group.id;
+    if (!bucket.ids[modType]) bucket.ids[modType] = [];
+    if (!bucket.ids[modType].includes(entry.id)) bucket.ids[modType].push(entry.id);
+    const num = baseId.split("_").pop();
+    if (/^\d+$/.test(num)) bucket.hashes.add(Number(num));
+  }
+}
+
+let addedIdsToExisting = 0;
+let appendedNewStats = 0;
+for (const bucket of missingStatGroups.values()) {
+  // First merge new modType IDs into any matching stat (including inside StatGroups, e.g. implicit.stat_1416406066)
+  for (const [modType, ids] of Object.entries(bucket.ids)) {
+    const remaining = [];
+    for (const id of ids) {
+      const dotIdx = id.indexOf(".");
+      const suffix = dotIdx !== -1 ? id.slice(dotIdx + 1) : "";
+      const target = suffix
+        ? (existingStatsByHashSuffix.get(suffix) || []).find((s) =>
+            s.matchers.some((m) => m.string === bucket.text),
+          )
+        : undefined;
+      if (target) {
+        if (!target.trade.ids[modType]) target.trade.ids[modType] = [];
+        if (!target.trade.ids[modType].includes(id)) {
+          target.trade.ids[modType].push(id);
+          addedIdsToExisting++;
+        }
+      } else {
+        remaining.push(id);
+      }
+    }
+    if (remaining.length > 0) bucket.ids[modType] = remaining;
+    else delete bucket.ids[modType];
+  }
+  if (Object.keys(bucket.ids).length === 0) continue;
+
+  const existing = existingSingleStatByMatcher.get(bucket.text);
+  if (existing) {
+    for (const [modType, ids] of Object.entries(bucket.ids)) {
+      if (!existing.trade.ids[modType]) existing.trade.ids[modType] = [];
+      for (const id of ids) {
+        if (!existing.trade.ids[modType].includes(id)) {
+          existing.trade.ids[modType].push(id);
+          addedIdsToExisting++;
+        }
+      }
+    }
+    continue;
+  }
+
+  const filterGroup = filterGroupByMatcher.get(bucket.text);
+  if (!filterGroup && allExistingMatchers.has(bucket.text)) continue;
+
+  const collected = [{ string: bucket.text }];
+  for (const h of bucket.hashes) {
+    const descs = descByHash.get(h);
+    if (!descs) continue;
+    for (const d of descs) {
+      for (const m of d.matchers) {
+        if (!allExistingMatchers.has(m.string) && (!m.advanced || !allExistingMatchers.has(m.advanced))) {
+          collected.push(m);
+        }
+      }
+    }
+  }
+  const matchers = sortMatchers(dedupeMatcherList(collected));
+  const newStat = {
+    ref: bucket.text,
+    better: 1,
+    matchers,
+    trade: { ids: bucket.ids },
+  };
+  if (filterGroup) {
+    filterGroup.stats.push(newStat);
+    filterGroup.resolve.test.push(null);
+  } else {
+    outStats.push(newStat);
+    existingSingleStatByMatcher.set(bucket.text, newStat);
+  }
+  flatStats.push(newStat);
+  for (const m of matchers) {
+    if (m.string) allExistingMatchers.add(m.string);
+    if (m.advanced) allExistingMatchers.add(m.advanced);
+  }
+  appendedNewStats++;
+}
+
 const statEntryKey = (entry) => ("stats" in entry ? entry.stats[0].ref : entry.ref);
 const finalStats = outStats;
 finalStats.sort((a, b) => {
@@ -703,7 +843,7 @@ fs.writeFileSync(
   "utf8",
 );
 console.log(
-  `Wrote stats.ndjson (${finalStats.length} entries; csd=${csdMatched}, option=${optionMatched}, tradeFallback=${tradeFallback}, enFallback=${enFallback}, mergedLinks=${mergedPairs})`,
+  `Wrote stats.ndjson (${finalStats.length} entries; csd=${csdMatched}, option=${optionMatched}, tradeFallback=${tradeFallback}, enFallback=${enFallback}, mergedLinks=${mergedPairs}, addedIdsToExisting=${addedIdsToExisting}, appendedNewStats=${appendedNewStats})`,
 );
 
 // Build tradeId -> CN matcher lookup for item augments
@@ -825,13 +965,134 @@ for (const item of enItems) {
   outItems.push(copy);
 }
 
+// Supplement missing PoE2 1.0 CN non-unique items & uniques from trade_cn/items.json + 1.0 client tables
+const enClasses = loadJson("tables/English/ItemClasses.json");
+const enBaseByName = new Map();
+const cnBaseInfoByName = new Map();
+const baseCnToEn = new Map();
+for (let i = 0; i < enBases.length; i++) {
+  const enName = enBases[i]?.Name;
+  const cnName = cnBases[i]?.Name;
+  const clsId = enClasses[enBases[i]?.ItemClass]?.Id;
+  if (enName && !enBaseByName.has(enName)) {
+    enBaseByName.set(enName, { name: enName, w: enBases[i].Width, h: enBases[i].Height, classId: clsId });
+  }
+  if (cnName && !cnBaseInfoByName.has(cnName)) {
+    cnBaseInfoByName.set(cnName, { enName, w: enBases[i]?.Width, h: enBases[i]?.Height, classId: clsId });
+  }
+  if (cnName && enName && !baseCnToEn.has(cnName)) {
+    baseCnToEn.set(cnName, enName);
+  }
+}
+
+const classIdToCategory = new Map();
+for (const it of outItems) {
+  if (it.namespace !== "UNIQUE" && it.craftable?.category) {
+    const info = enBaseByName.get(it.refName);
+    if (info?.classId && !classIdToCategory.has(info.classId)) {
+      classIdToCategory.set(info.classId, it.craftable.category);
+    }
+  }
+}
+
+const wordCnToEn = new Map();
+for (let i = 0; i < enWords.length; i++) {
+  const enText = enWords[i]?.Text2 || enWords[i]?.Text;
+  const cnText1 = cnWords[i]?.Text;
+  const cnText2 = cnWords[i]?.Text2;
+  if (cnText1 && enText && !wordCnToEn.has(cnText1)) wordCnToEn.set(cnText1, enText);
+  if (cnText2 && enText && !wordCnToEn.has(cnText2)) wordCnToEn.set(cnText2, enText);
+}
+
+const existingNonUniqueNames = new Set();
+const itemDimsByName = new Map();
+const existingUniqueKeys = new Set();
+for (const it of outItems) {
+  if (it.namespace === "UNIQUE") {
+    existingUniqueKeys.add(`${it.name}::${it.unique?.base || ""}`);
+    const cnBase = baseEnToCn.get(it.unique?.base);
+    if (cnBase) existingUniqueKeys.add(`${it.name}::${cnBase}`);
+  } else {
+    existingNonUniqueNames.add(it.name);
+    if (it.name && it.refName && !baseCnToEn.has(it.name)) {
+      baseCnToEn.set(it.name, it.refName);
+    }
+    if (it.refName && !itemDimsByName.has(it.refName)) {
+      itemDimsByName.set(it.refName, { w: it.w ?? 1, h: it.h ?? 1 });
+    }
+    if (it.name && !itemDimsByName.has(it.name)) {
+      itemDimsByName.set(it.name, { w: it.w ?? 1, h: it.h ?? 1 });
+    }
+  }
+}
+
+let addedBases = 0;
+for (const g of tradeCnItems.result) {
+  if (g.id === "microtransaction") continue;
+  for (const e of g.entries) {
+    if (e.flags?.unique || !e.type) continue;
+    if (existingNonUniqueNames.has(e.type)) continue;
+
+    const bInfo = cnBaseInfoByName.get(e.type);
+    const ns = g.id === "gem" ? "GEM" : "ITEM";
+    const category = bInfo?.classId ? classIdToCategory.get(bInfo.classId) : undefined;
+    const entry = {
+      name: e.type,
+      refName: bInfo?.enName || e.type,
+      namespace: ns,
+      icon: "%NOT_FOUND%",
+      tags: [],
+      ...(category ? { craftable: { category } } : {}),
+      w: bInfo?.w ?? 1,
+      h: bInfo?.h ?? 1,
+      ...(ns === "GEM" ? { gem: { awakened: false, transfigured: false } } : {}),
+    };
+    outItems.push(entry);
+    existingNonUniqueNames.add(e.type);
+    if (bInfo?.enName && !baseCnToEn.has(e.type)) baseCnToEn.set(e.type, bInfo.enName);
+    if (!itemDimsByName.has(entry.refName)) itemDimsByName.set(entry.refName, { w: entry.w, h: entry.h });
+    if (!itemDimsByName.has(e.type)) itemDimsByName.set(e.type, { w: entry.w, h: entry.h });
+    addedBases++;
+  }
+}
+
+let addedUniques = 0;
+for (const g of tradeCnItems.result) {
+  if (g.id === "microtransaction") continue;
+  for (const e of g.entries) {
+    if (!e.flags?.unique || !e.name || !e.type) continue;
+    const baseRef = baseCnToEn.get(e.type) || e.type;
+    if (
+      existingUniqueKeys.has(`${e.name}::${baseRef}`) ||
+      existingUniqueKeys.has(`${e.name}::${e.type}`)
+    ) {
+      continue;
+    }
+    const uniqueRef = wordCnToEn.get(e.name) || e.name;
+    const dims = itemDimsByName.get(baseRef) || itemDimsByName.get(e.type) || cnBaseInfoByName.get(e.type);
+    outItems.push({
+      name: e.name,
+      refName: uniqueRef,
+      namespace: "UNIQUE",
+      unique: { base: baseRef },
+      icon: "%NOT_FOUND%",
+      tags: [],
+      w: dims?.w ?? 1,
+      h: dims?.h ?? 1,
+    });
+    existingUniqueKeys.add(`${e.name}::${baseRef}`);
+    existingUniqueKeys.add(`${e.name}::${e.type}`);
+    addedUniques++;
+  }
+}
+
 fs.writeFileSync(
   path.join(OUT_DIR, "items.ndjson"),
   outItems.map((i) => JSON.stringify(i)).join("\n") + "\n",
   "utf8",
 );
 console.log(
-  `Wrote items.ndjson (${outItems.length} entries; mapped=${itemsMapped}, unmapped=${itemsUnmapped})`,
+  `Wrote items.ndjson (${outItems.length} entries; mapped=${itemsMapped}, unmapped=${itemsUnmapped}, addedBases=${addedBases}, addedUniques=${addedUniques})`,
 );
 if (unmappedSamples.length) {
   console.log("Sample unmapped items:", JSON.stringify(unmappedSamples.slice(0, 15)));

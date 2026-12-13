@@ -372,10 +372,10 @@ function findInDatabase(item: ParserState) {
     if (item.info.craftable) {
       item.category = item.info.craftable.category;
     } else if (item.info.unique) {
-      item.category = ITEM_BY_REF(
-        "ITEM",
-        item.info.unique.base,
-      )![0].craftable!.category;
+      const uniqueBase =
+        ITEM_BY_REF("ITEM", item.info.unique.base)?.[0] ??
+        ITEM_BY_TRANSLATED("ITEM", item.info.unique.base)?.[0];
+      item.category = uniqueBase?.craftable?.category;
     }
   }
 }

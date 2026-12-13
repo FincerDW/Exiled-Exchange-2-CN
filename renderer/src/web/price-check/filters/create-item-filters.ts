@@ -2,7 +2,7 @@ import type { ItemFilters } from "./interfaces";
 import { ParsedItem, ItemCategory, ItemRarity } from "@/parser";
 import { tradeTag } from "../trade/common";
 import { ModifierType } from "@/parser/modifiers";
-import { BaseType, ITEM_BY_REF } from "@/assets/data";
+import { BaseType, ITEM_BY_REF, ITEM_BY_TRANSLATED } from "@/assets/data";
 import { CATEGORY_TO_TRADE_ID } from "../trade/pathofexile-trade";
 import {
   ARMOUR,
@@ -136,10 +136,13 @@ export function createFilters(
   // "endgame" items (map-like items) (also uniques??)
   if (item.category === ItemCategory.Map) {
     if (item.rarity === ItemRarity.Unique && item.info.unique) {
+      const uniqueBase =
+        ITEM_BY_REF("ITEM", item.info.unique.base)?.[0] ??
+        ITEM_BY_TRANSLATED("ITEM", item.info.unique.base)?.[0];
       filters.searchExact = {
         name: item.info.name,
         nameTrade: t(opts, item.info),
-        baseTypeTrade: t(opts, ITEM_BY_REF("ITEM", item.info.unique.base)![0]),
+        baseTypeTrade: uniqueBase ? t(opts, uniqueBase) : item.info.unique.base,
       };
     } else {
       filters.searchExact = {
@@ -193,10 +196,13 @@ export function createFilters(
       };
     }
   } else if (item.rarity === ItemRarity.Unique && item.info.unique) {
+    const uniqueBase =
+      ITEM_BY_REF("ITEM", item.info.unique.base)?.[0] ??
+      ITEM_BY_TRANSLATED("ITEM", item.info.unique.base)?.[0];
     filters.searchExact = {
       name: item.info.name,
       nameTrade: t(opts, item.info),
-      baseTypeTrade: t(opts, ITEM_BY_REF("ITEM", item.info.unique.base)![0]),
+      baseTypeTrade: uniqueBase ? t(opts, uniqueBase) : item.info.unique.base,
     };
   } else {
     filters.searchExact = {

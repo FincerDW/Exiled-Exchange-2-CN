@@ -4072,3 +4072,193 @@
 {"namespace":"UNIQUE","unique":{"base":"Runemastered Full Plate"},"icon":"%NOT_FOUND%","tags":["str_armour","vaal_basetype","runeforged"],"w":2,"h":3}
 {"namespace":"UNIQUE","unique":{"base":"Wayfarer Jacket"},"icon":"%NOT_FOUND%","tags":["dex_int_armour","maraketh_basetype"],"w":2,"h":3}
 {"namespace":"UNIQUE","unique":{"base":"Runemastered Wayfarer Jacket"},"icon":"%NOT_FOUND%","tags":["dex_int_armour","maraketh_basetype","runeforged"],"w":2,"h":3}
+{"name":"普洛斯彼罗的硬币","refName":"Prospero's Coin","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"w":1,"h":1}
+{"name":"硬皮外套","refName":"Hardleather Coat","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Body Armour"},"w":2,"h":3}
+{"name":"束带外套","refName":"Belted Coat","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Body Armour"},"w":2,"h":3}
+{"name":"修行束衣","refName":"Monastic Garb","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Body Armour"},"w":2,"h":3}
+{"name":"清算外衣","refName":"Reckoner Jacket","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Body Armour"},"w":2,"h":3}
+{"name":"黑影束衣","refName":"Umbral Garb","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Body Armour"},"w":2,"h":3}
+{"name":"无影外衣","refName":"Clandestine Jacket","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Body Armour"},"w":2,"h":3}
+{"name":"帝国长袍","refName":"Imperial Robe","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Body Armour"},"w":2,"h":3}
+{"name":"启迪长袍","refName":"Enlightened Robe","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Body Armour"},"w":2,"h":3}
+{"name":"决斗之铠","refName":"Colosseum Plate","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Body Armour"},"w":2,"h":3}
+{"name":"荣耀战铠","refName":"Glorious Plate","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Body Armour"},"w":2,"h":3}
+{"name":"深渊胸甲","refName":"Abyssal Cuirass","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Body Armour"},"w":2,"h":3}
+{"name":"角斗士护甲","refName":"Gladiator Armour","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Body Armour"},"w":2,"h":3}
+{"name":"演武锁甲","refName":"Tournament Mail","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Body Armour"},"w":2,"h":3}
+{"name":"厚重护甲","refName":"Overclad Armour","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Body Armour"},"w":2,"h":3}
+{"name":"符文层叠锁甲","refName":"Runeforged Lamellar Mail","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Body Armour"},"w":2,"h":3}
+{"name":"崇圣斗篷","refName":"Venerated Mantle","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Body Armour"},"w":2,"h":3}
+{"name":"天顶长衣","refName":"Zenith Vestments","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Body Armour"},"w":2,"h":3}
+{"name":"覆皮板靴","refName":"Leatherplate Boots","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Boots"},"w":2,"h":2}
+{"name":"刺绣靴","refName":"Embroidered Boots","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Boots"},"w":2,"h":2}
+{"name":"嵌刃便鞋","refName":"Bladed Shoes","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Boots"},"w":2,"h":2}
+{"name":"轻羽长靴","refName":"Featherweight Boots","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Boots"},"w":2,"h":2}
+{"name":"镶钉鞋履","refName":"Studded Sandals","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Boots"},"w":2,"h":2}
+{"name":"符文镶钉鞋履","refName":"Runeforged Studded Sandals","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Boots"},"w":2,"h":2}
+{"name":"精美鞋履","refName":"Elaborate Sandals","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Boots"},"w":2,"h":2}
+{"name":"典范胫甲","refName":"Monument Greaves","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Boots"},"w":2,"h":2}
+{"name":"图腾胫甲","refName":"Totemic Greaves","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Boots"},"w":2,"h":2}
+{"name":"灵便战靴","refName":"Flexile Sabatons","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Boots"},"w":2,"h":2}
+{"name":"光鲜战靴","refName":"Bold Sabatons","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Boots"},"w":2,"h":2}
+{"name":"镀金护腿","refName":"Gilt Leggings","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Boots"},"w":2,"h":2}
+{"name":"虔信护腿","refName":"Pious Leggings","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Boots"},"w":2,"h":2}
+{"name":"协调法器","refName":"Attuned Focus","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Focus"},"w":2,"h":3}
+{"name":"辉光法器","refName":"Radiant Focus","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Focus"},"w":2,"h":3}
+{"name":"神谕法器","refName":"Oracular Focus","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Focus"},"w":2,"h":3}
+{"name":"硬化护腕","refName":"Hardened Bracers","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Gloves"},"w":2,"h":2}
+{"name":"毁灭护手","refName":"Destroyer Mitts","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Gloves"},"w":2,"h":2}
+{"name":"正义袖带","refName":"Righteous Cuffs","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Gloves"},"w":2,"h":2}
+{"name":"纹饰袖带","refName":"Signet Cuffs","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Gloves"},"w":2,"h":2}
+{"name":"影蔽之面","refName":"Shaded Mask","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Helmet"},"w":2,"h":2}
+{"name":"暮光冠冕","refName":"Twilight Tiara","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Helmet"},"w":2,"h":2}
+{"name":"贵族头冠","refName":"Noble Circlet","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Helmet"},"w":2,"h":2}
+{"name":"歌利亚巨盔","refName":"Goliath Greathelm","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Helmet"},"w":2,"h":2}
+{"name":"守护者巨盔","refName":"Guardian Greathelm","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Helmet"},"w":2,"h":2}
+{"name":"哨卫巨盔","refName":"Sentinel Greathelm","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Helmet"},"w":2,"h":2}
+{"name":"英武之盔","refName":"Gallant Helm","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Helmet"},"w":2,"h":2}
+{"name":"奢华王冠","refName":"Lavish Crown","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Helmet"},"w":2,"h":2}
+{"name":"执政官王冠","refName":"Archon Crown","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Helmet"},"w":2,"h":2}
+{"name":"神佑轻盾","refName":"Aegis Buckler","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Buckler"},"w":2,"h":2}
+{"name":"方阵塔盾","refName":"Phalanx Tower Shield","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Shield"},"w":2,"h":4}
+{"name":"符文方阵塔盾","refName":"Runeforged Phalanx Tower Shield","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Shield"},"w":2,"h":4}
+{"name":"无畏塔盾","refName":"Defiant Tower Shield","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Shield"},"w":2,"h":4}
+{"name":"金辉圆盾","refName":"Aureate Targe","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Targe"},"w":2,"h":3}
+{"name":"华丽圆盾","refName":"Grand Targe","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Targe"},"w":2,"h":3}
+{"name":"厚装圆盾","refName":"Mosaic Targe","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Targe"},"w":2,"h":3}
+{"name":"苍穹纹章盾","refName":"Empyreal Crest Shield","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"CrestShield"},"w":2,"h":3}
+{"name":"神尊纹章盾","refName":"Deified Crest Shield","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"CrestShield"},"w":2,"h":3}
+{"name":"清修纹章盾","refName":"Stoic Crest Shield","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"CrestShield"},"w":2,"h":3}
+{"name":"充能挥砍","refName":"Charged Slash","namespace":"GEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Active Skill Gem"},"w":1,"h":1,"gem":{"awakened":false,"transfigured":false}}
+{"name":"裂地斩","refName":"Earthrend","namespace":"GEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Active Skill Gem"},"w":1,"h":1,"gem":{"awakened":false,"transfigured":false}}
+{"name":"威吓","refName":"Intimidate","namespace":"GEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Active Skill Gem"},"w":1,"h":1,"gem":{"awakened":false,"transfigured":false}}
+{"name":"虚空陷阱","refName":"Null Trap","namespace":"GEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Active Skill Gem"},"w":1,"h":1,"gem":{"awakened":false,"transfigured":false}}
+{"name":"沙暴斩","refName":"Sand Scour","namespace":"GEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Active Skill Gem"},"w":1,"h":1,"gem":{"awakened":false,"transfigured":false}}
+{"name":"毒蛇之云","refName":"Cloud Of Vipers","namespace":"GEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Support Skill Gem"},"w":1,"h":1,"gem":{"awakened":false,"transfigured":false}}
+{"name":"电光之刃 I","refName":"Galvanising Blades I","namespace":"GEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Support Skill Gem"},"w":1,"h":1,"gem":{"awakened":false,"transfigured":false}}
+{"name":"穿刺之刃 I","refName":"Impaling Blade I","namespace":"GEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Support Skill Gem"},"w":1,"h":1,"gem":{"awakened":false,"transfigured":false}}
+{"name":"风暴匕首","refName":"Storm Dagger","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Dagger"},"w":1,"h":3}
+{"name":"巫蛊之刃","refName":"Hexed Blade","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Dagger"},"w":1,"h":3}
+{"name":"磨砺匕首","refName":"Honed Dagger","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Dagger"},"w":1,"h":3}
+{"name":"午夜短剑","refName":"Midnight Dirk","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Dagger"},"w":1,"h":3}
+{"name":"仪式匕首","refName":"Ritual Dagger","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Dagger"},"w":1,"h":3}
+{"name":"流明之锤","refName":"Lumen Mace","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"One Hand Mace"},"w":2,"h":3}
+{"name":"卡古兰短剑","refName":"Kalguuran Shortsword","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"One Hand Sword"},"w":2,"h":3}
+{"name":"哥特长剑","refName":"Gothic Sword","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"One Hand Sword"},"w":2,"h":3}
+{"name":"吸血之剑","refName":"Vampiric Sword","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"One Hand Sword"},"w":2,"h":3}
+{"name":"黑暗之刃","refName":"Dark Blade","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"One Hand Sword"},"w":2,"h":3}
+{"name":"殓骨之剑","refName":"Mortuary Sword","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"One Hand Sword"},"w":2,"h":3}
+{"name":"骑兵马刀","refName":"Sabre","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"One Hand Sword"},"w":2,"h":3}
+{"name":"时序权杖","refName":"Chronal Sceptre","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Sceptre"},"w":2,"h":3}
+{"name":"握扣权杖","refName":"Clasped Sceptre","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Sceptre"},"w":2,"h":3}
+{"name":"严寒法杖","refName":"Frigid Wand","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Wand"},"w":1,"h":3}
+{"name":"灼热法杖","refName":"Searing Wand","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Wand"},"w":1,"h":3}
+{"name":"双臂弓","refName":"Double Limb Bow","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Bow"},"w":2,"h":4}
+{"name":"巨弓","refName":"Greatbow","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Bow"},"w":2,"h":4}
+{"name":"重装战弩","refName":"Cumbrous Crossbow","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Crossbow"},"w":2,"h":4}
+{"name":"机巧战弩","refName":"Dedalian Crossbow","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Crossbow"},"w":2,"h":4}
+{"name":"玄奥战弩","refName":"Esoteric Crossbow","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Crossbow"},"w":2,"h":4}
+{"name":"精工战弩","refName":"Intricate Crossbow","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Crossbow"},"w":2,"h":4}
+{"name":"炼狱战弩","refName":"Infernal Crossbow","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Crossbow"},"w":2,"h":4}
+{"name":"心能节杖","refName":"Anima Quarterstaff","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Warstaff"},"w":2,"h":4}
+{"name":"虔信节杖","refName":"Pious Quarterstaff","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Warstaff"},"w":2,"h":4}
+{"name":"风雅节杖","refName":"Graceful Quarterstaff","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Warstaff"},"w":2,"h":4}
+{"name":"德鲁伊长杖","refName":"Druidic Staff","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Staff"},"w":1,"h":4}
+{"name":"撕裂长杖","refName":"Rending Staff","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Staff"},"w":1,"h":4}
+{"name":"翼振魔符","refName":"Wingbeat Talisman","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Talisman"},"w":2,"h":2}
+{"name":"罪孽魔符","refName":"Condemned Talisman","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Talisman"},"w":2,"h":2}
+{"name":"篮式陷阱","refName":"Basket Trap","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"铅链陷阱","refName":"Lead Trap","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"纹章陷阱","refName":"Medallion Trap","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"发条陷阱","refName":"Clockwork Trap","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"精工陷阱","refName":"Refined Trap","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"黏土陷阱","refName":"Clay Trap","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"铁颚陷阱","refName":"Clamping Trap","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"颚式陷阱","refName":"Jaw Trap","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"古瓮陷阱","refName":"Urn Trap","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"土罐陷阱","refName":"Amphora Trap","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"火盆陷阱","refName":"Brazier Trap","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"纵火陷阱","refName":"Arsonist's Trap","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"利刃陷阱","refName":"Bladed Trap","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"致命陷阱","refName":"Lethal Trap","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"尖刺陷阱","refName":"Spike Trap","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"导管陷阱","refName":"Conduit Trap","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"套索陷阱","refName":"Snare Trap","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"狼牙巨锤","refName":"Greatmace","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Two Hand Mace"},"w":2,"h":4}
+{"name":"精准大锤","refName":"Precise Greathammer","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Two Hand Mace"},"w":2,"h":4}
+{"name":"先祖之剑","refName":"Ancestral Sword","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Two Hand Sword"},"w":2,"h":4}
+{"name":"华丽长剑","refName":"Ornate Longsword","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Two Hand Sword"},"w":2,"h":4}
+{"name":"王权长剑","refName":"Regalia Longsword","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Two Hand Sword"},"w":2,"h":4}
+{"name":"神祝长剑","refName":"Holy Longsword","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Two Hand Sword"},"w":2,"h":4}
+{"name":"恐惧长剑","refName":"Dread Longsword","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Two Hand Sword"},"w":2,"h":4}
+{"name":"双手巨剑","refName":"Greatsword","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Two Hand Sword"},"w":2,"h":4}
+{"name":"饥渴长剑","refName":"Hungering Longsword","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Two Hand Sword"},"w":2,"h":4}
+{"name":"焰形长剑","refName":"Flamberge","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Two Hand Sword"},"w":2,"h":4}
+{"name":"坎达之剑","refName":"Khanda","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Two Hand Sword"},"w":2,"h":4}
+{"name":"轻盈之刃","refName":"Lithe Blade","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Two Hand Sword"},"w":2,"h":4}
+{"name":"熔骨","refName":"Bonemeld","namespace":"UNIQUE","unique":{"base":"Gold Amulet"},"icon":"%NOT_FOUND%","tags":[],"w":1,"h":1}
+{"name":"裂胆之吼","refName":"Dreadroar","namespace":"UNIQUE","unique":{"base":"Bloodstone Amulet"},"icon":"%NOT_FOUND%","tags":[],"w":1,"h":1}
+{"name":"凶影掠空","refName":"Fellflight","namespace":"UNIQUE","unique":{"base":"Stellar Amulet"},"icon":"%NOT_FOUND%","tags":[],"w":1,"h":1}
+{"name":"熔火信条","refName":"Molten Tenet","namespace":"UNIQUE","unique":{"base":"Plate Belt"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":1}
+{"name":"午夜穗带","refName":"Midnight Braid","namespace":"UNIQUE","unique":{"base":"Linen Belt"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":1}
+{"name":"月夜长啸","refName":"Nighthowl","namespace":"UNIQUE","unique":{"base":"Lunar Amulet"},"icon":"%NOT_FOUND%","tags":[],"w":1,"h":1}
+{"name":"埃斯特拉的道路","refName":"Eshtera's Path","namespace":"UNIQUE","unique":{"base":"Ring"},"icon":"%NOT_FOUND%","tags":[],"w":1,"h":1}
+{"name":"萨芙琳的决心","refName":"Safrin's Resolve","namespace":"UNIQUE","unique":{"base":"Ring"},"icon":"%NOT_FOUND%","tags":[],"w":1,"h":1}
+{"name":"寨达的长寿","refName":"Zaida's Longevity","namespace":"UNIQUE","unique":{"base":"Ring"},"icon":"%NOT_FOUND%","tags":[],"w":1,"h":1}
+{"name":"突围者","refName":"Siegebreaker","namespace":"UNIQUE","unique":{"base":"Ornate Belt"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":1}
+{"name":"索瑞的辉光","refName":"Solerai's Radiance","namespace":"UNIQUE","unique":{"base":"Plate Belt"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":1}
+{"name":"不朽系命","refName":"Umbilicus Immortalis","namespace":"UNIQUE","unique":{"base":"Rawhide Belt"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":1}
+{"name":"邪血圣餐","refName":"Vile Communion","namespace":"UNIQUE","unique":{"base":"Lapis Amulet"},"icon":"%NOT_FOUND%","tags":[],"w":1,"h":1}
+{"name":"深渊之唤","refName":"Abyssus","namespace":"UNIQUE","unique":{"base":"Goliath Greathelm"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"幻芒圣盾","refName":"Aegis Aurora","namespace":"UNIQUE","unique":{"base":"Deified Crest Shield"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
+{"name":"净罪誓约","refName":"Pledge of Absolution","namespace":"UNIQUE","unique":{"base":"Burnished Gauntlets"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"净罪誓约","refName":"Pledge of Absolution","namespace":"UNIQUE","unique":{"base":"Runemastered Burnished Gauntlets"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"甲虫之口","refName":"Beetlebite","namespace":"UNIQUE","unique":{"base":"Threaded Shoes"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"笼中猛犸","refName":"Caged Mammoth","namespace":"UNIQUE","unique":{"base":"Titan Mitts"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"德瑞索的卫衣","refName":"Daresso's Defiance","namespace":"UNIQUE","unique":{"base":"Gladiator Armour"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
+{"name":"幻梦者的赐福","refName":"Dreamer's Benediction","namespace":"UNIQUE","unique":{"base":"Spiral Wraps"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"幽暗凋零","refName":"Duskblight","namespace":"UNIQUE","unique":{"base":"Bold Sabatons"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"费德里奥","refName":"Fidelio","namespace":"UNIQUE","unique":{"base":"Shaded Mask"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"柏安登的犄角","refName":"Horns of Brynden","namespace":"UNIQUE","unique":{"base":"Rusted Greathelm"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"柏安登的犄角","refName":"Horns of Brynden","namespace":"UNIQUE","unique":{"base":"Runemastered Rusted Greathelm"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"幻梦曲","refName":"Reverie","namespace":"UNIQUE","unique":{"base":"Shaman Mantle"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
+{"name":"幻梦曲","refName":"Reverie","namespace":"UNIQUE","unique":{"base":"Runemastered Shaman Mantle"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
+{"name":"铁腕","refName":"Irongrasp","namespace":"UNIQUE","unique":{"base":"Knight Armour"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
+{"name":"冈姆的稳重之靴","refName":"Kaom's Roots","namespace":"UNIQUE","unique":{"base":"Monument Greaves"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"败兴灾星","refName":"Killjoy","namespace":"UNIQUE","unique":{"base":"Buckled Wraps"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"刺骨狂风","refName":"The Biting Gale","namespace":"UNIQUE","unique":{"base":"Full Plate"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
+{"name":"刺骨狂风","refName":"The Biting Gale","namespace":"UNIQUE","unique":{"base":"Runemastered Full Plate"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
+{"name":"循影步","refName":"Nightwalker","namespace":"UNIQUE","unique":{"base":"Frayed Shoes"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"神行靴","refName":"Seven-League Step","namespace":"UNIQUE","unique":{"base":"Featherweight Boots"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"哀痛裹纱","refName":"Sorrowshroud","namespace":"UNIQUE","unique":{"base":"Ascetic Garb"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
+{"name":"棘刺冰雹","refName":"Spinehail","namespace":"UNIQUE","unique":{"base":"Penetrating Quiver"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
+{"name":"坚毅颂歌","refName":"Stalwart Ode","namespace":"UNIQUE","unique":{"base":"Laminate Buckler"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"娜奥玛之誓","refName":"Vow of Naoma","namespace":"UNIQUE","unique":{"base":"Wayfarer Jacket"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
+{"name":"娜奥玛之誓","refName":"Vow of Naoma","namespace":"UNIQUE","unique":{"base":"Runemastered Wayfarer Jacket"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
+{"name":"圣洁君临","refName":"The Hallowed Monarch","namespace":"UNIQUE","unique":{"base":"Lavish Crown"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"以死为荣","refName":"The Honoured Dead","namespace":"UNIQUE","unique":{"base":"Closed Helm"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"海怪","refName":"Kraken","namespace":"UNIQUE","unique":{"base":"Chieftain Cuirass"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
+{"name":"奇术引弦","refName":"The Thaumic Draw","namespace":"UNIQUE","unique":{"base":"Volant Quiver"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
+{"name":"火柳胫甲","refName":"Torchoak Step","namespace":"UNIQUE","unique":{"base":"Reefsteel Greaves"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":2}
+{"name":"阿格纳","refName":"Agnar","namespace":"UNIQUE","unique":{"base":"Vampiric Longsword"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":4}
+{"name":"阿科的答案","refName":"Ako's Answer","namespace":"UNIQUE","unique":{"base":"Barrier Quarterstaff"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":4}
+{"name":"灰烬行者","refName":"Ashcaller","namespace":"UNIQUE","unique":{"base":"Searing Wand"},"icon":"%NOT_FOUND%","tags":[],"w":1,"h":3}
+{"name":"仁善之心","refName":"Benevolence","namespace":"UNIQUE","unique":{"base":"Commander Sword"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
+{"name":"死神之手","refName":"Death's Hand","namespace":"UNIQUE","unique":{"base":"Clasped Sceptre"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
+{"name":"汇流之锋","refName":"Edge of Confluence","namespace":"UNIQUE","unique":{"base":"Arced Blade"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":4}
+{"name":"极乐世界","refName":"Elysium","namespace":"UNIQUE","unique":{"base":"Sickle Sword"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
+{"name":"厄维格之杖","refName":"Ervig's Cane","namespace":"UNIQUE","unique":{"base":"Druidic Staff"},"icon":"%NOT_FOUND%","tags":[],"w":1,"h":4}
+{"name":"不死之握","refName":"Grasp of Undeath","namespace":"UNIQUE","unique":{"base":"Galvanic Wand"},"icon":"%NOT_FOUND%","tags":[],"w":1,"h":3}
+{"name":"翠绿獠牙","refName":"Greentusk","namespace":"UNIQUE","unique":{"base":"Sanctuary Sword"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
+{"name":"漆黑鸣泣之手","refName":"Hand of Weeping Black","namespace":"UNIQUE","unique":{"base":"Rattling Sceptre"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
+{"name":"无击","refName":"Hiltless","namespace":"UNIQUE","unique":{"base":"Arced Blade"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":4}
+{"name":"未完成","refName":"INCOMPLETE","namespace":"UNIQUE","unique":{"base":"Iron Flail"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
+{"name":"欧罗的贡品","refName":"Oro's Sacrifice","namespace":"UNIQUE","unique":{"base":"Twilight Longsword"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":4}
+{"name":"激流猎手","refName":"Riptide","namespace":"UNIQUE","unique":{"base":"Seaglass Spear"},"icon":"%NOT_FOUND%","tags":[],"w":1,"h":4}
+{"name":"囚啸之杖","refName":"Screamcatcher","namespace":"UNIQUE","unique":{"base":"Roaring Staff"},"icon":"%NOT_FOUND%","tags":[],"w":1,"h":4}
+{"name":"塞丝克的汤匙","refName":"Seske's Spoon","namespace":"UNIQUE","unique":{"base":"Crone Knife"},"icon":"%NOT_FOUND%","tags":[],"w":1,"h":3}
+{"name":"裂月","refName":"Shattered Moon","namespace":"UNIQUE","unique":{"base":"Frigid Wand"},"icon":"%NOT_FOUND%","tags":[],"w":1,"h":3}
+{"name":"寒光剑","refName":"Shiversting","namespace":"UNIQUE","unique":{"base":"Bastard Sword"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":4}
+{"name":"希望之火","refName":"The Flame of Hope","namespace":"UNIQUE","unique":{"base":"Tribal Bow"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":4}
+{"name":"毒蛇之誓","refName":"Viper's Pledge","namespace":"UNIQUE","unique":{"base":"Bloodletting Dagger"},"icon":"%NOT_FOUND%","tags":[],"w":1,"h":3}
+{"name":"裂风","refName":"Windripper","namespace":"UNIQUE","unique":{"base":"Greatbow"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":4}

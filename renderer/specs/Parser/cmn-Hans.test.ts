@@ -1,10 +1,13 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setupTests } from "@specs/vitest.setup";
-import { init } from "@/assets/data";
+import { init, TRADE_ITEM_BY_REF } from "@/assets/data";
 import { ItemCategory, ItemRarity, parseClipboard } from "@/parser";
 import { ModifierType } from "@/parser/modifiers";
 import { createPresets } from "@/web/price-check/filters/create-presets";
+import { createFilters } from "@/web/price-check/filters/create-item-filters";
 import { createTradeRequest } from "@/web/price-check/trade/pathofexile-trade";
+import { createVirtualItem } from "@/parser/ParsedItem";
+import { useTradeData } from "@/web/background/TradeData";
 
 const CN_HEADHUNTER = `物品类别: 腰带
 稀有度: 传奇
@@ -264,5 +267,189 @@ describe("Simplified Chinese (cmn-Hans) real client parsing & trade requests", (
     expect(res.isOk()).toBe(true);
     const item = res._unsafeUnwrap();
     expect(item.isCorrupted).toEqual({ twice: true });
+  });
+
+  it("parses PoE2 1.0 CN unique staff 囚啸之杖 (Screamcatcher) cleanly", () => {
+    const CN_SCREAMCATCHER = `物品类别: 长杖
+稀有度: 传奇
+囚啸之杖
+咆哮长杖
+--------
+需求： 等级 49, 87 (unmet) 智慧
+--------
+物品等级: 54
+--------
+获得技能: 等级 13 释出
+获得技能: 等级 13 无尽尖啸
+--------
+{ 传奇属性 }
+法术伤害总增 92 (83-97)%
+{ 传奇属性 — 属性 }
++30 智慧
+{ 传奇属性 — 物理, 施法, 宝石 }
+所有物理法术技能等级 +3
+{ 传奇属性 }
+你造成的减益的减速强度提高 22 (20-30)%
+{ 传奇属性 — 伤害, 元素 }
+无法造成元素伤害 — 数值不可调整
+{ 传奇属性 — 物理 }
+被你定身的敌人获得平静 — 数值不可调整
+{ 传奇属性 }
+定身积蓄值提高 50%
+{ 传奇属性 }
+你定身目标时，触发永恒尖啸 — 数值不可调整
+--------
+“收集他们的恐惧、痛苦……还有尖叫。手段不限。
+我们要为他的古灵军团打造一件无与伦比的武器。
+萨宾，无论付出什么代价，都得让切特斯大帝满意。
+否则，取代他们的就是我们。”
+- 审判者马雷格罗`;
+
+    const res = parseClipboard(CN_SCREAMCATCHER);
+    expect(res.isOk()).toBe(true);
+    const item = res._unsafeUnwrap();
+    expect(item.rarity).toBe(ItemRarity.Unique);
+    expect(item.category).toBe(ItemCategory.Staff);
+    expect(item.info.name).toBe("囚啸之杖");
+    expect(item.info.refName).toBe("Screamcatcher");
+    expect(item.requires).toEqual({ level: 49, str: 0, dex: 0, int: 87 });
+    expect(item.unknownModifiers).toEqual([]);
+
+    const presets = createPresets(item, {
+      league: "瓦尔克拉斯征服者",
+      collapseListings: "api",
+      activateStockFilter: false,
+      searchStatRange: 10,
+      useEn: false,
+      currency: null,
+      listingType: "securable",
+      defaultAllSelected: false,
+    });
+    const req = createTradeRequest(
+      presets.presets[0].filters,
+      presets.presets[0].stats,
+      item,
+    );
+    expect(req.query.name).toBe("囚啸之杖");
+    expect(req.query.type).toBe("咆哮长杖");
+  });
+
+  it("parses PoE2 1.0 CN unique bow 希望之火 (The Flame of Hope) without parse_error", () => {
+    const CN_FLAME_OF_HOPE = `物品类别: 弓类
+稀有度: 传奇
+希望之火
+部族弓
+--------
+品质: +11% (augmented)
+物理伤害: 41-61 (augmented)
+火焰伤害: 195-492 (fire)
+暴击率: 5.00%
+每秒攻击次数: 1.33 (augmented)
+--------
+需求： 等级 50, 89 敏捷
+--------
+插槽: S S
+--------
+物品等级: 50
+--------
+附加 26 - 32 火焰伤害 (rune)
+--------
+{ 基底词缀 }
+目标可以同时受到你造成的 +1 个中毒效果影响
+--------
+获得技能: 等级 12 炽焰旋涡
+--------
+{ 传奇属性 — 伤害, 元素, 火焰, 攻击 }
+附加 169 (152-195) - 460 (449-517) 火焰伤害
+{ 传奇属性 — 攻击, 速度 }
+攻击速度提高 16 (13-18)%
+{ 传奇属性 — 元素, 火焰, 异常状态 }
+使用该战斗武器施加的点燃会扩散至
+在 2 米范围内停留 0.5 秒的其他敌人身上
+{ 传奇属性 }
+修正点燃并使其造成伤害速度更快的词缀同样影响其扩散速度 — 数值不可调整
+{ 传奇属性 — 元素, 火焰, 异常状态 }
+你造成的点燃的伤害生效速度加快 99 (50-100)%
+{ 传奇属性 — 伤害, 元素, 火焰 }
+火之化身 — 数值不可调整
+--------
+“只要还有一缕火苗，我们的阿卡拉就能活下去。
+等到再也没有东西可投进火里，
+便拿敌人来烧，给我们取暖！”
+- 瓦拉煞，凛冬丝克玛`;
+
+    const res = parseClipboard(CN_FLAME_OF_HOPE);
+    expect(res.isOk()).toBe(true);
+    const item = res._unsafeUnwrap();
+    expect(item.rarity).toBe(ItemRarity.Unique);
+    expect(item.category).toBe(ItemCategory.Bow);
+    expect(item.info.name).toBe("希望之火");
+    expect(item.info.refName).toBe("The Flame of Hope");
+    // Only unindexed skill "炽焰旋涡" (not yet in trade_cn/stats.json) may remain unknown
+    expect(
+      item.unknownModifiers.filter((m) => !m.text.includes("炽焰旋涡")),
+    ).toEqual([]);
+
+    const presets = createPresets(item, {
+      league: "瓦尔克拉斯征服者",
+      collapseListings: "api",
+      activateStockFilter: false,
+      searchStatRange: 10,
+      useEn: false,
+      currency: null,
+      listingType: "securable",
+      defaultAllSelected: false,
+    });
+    const req = createTradeRequest(
+      presets.presets[0].filters,
+      presets.presets[0].stats,
+      item,
+    );
+    expect(req.query.name).toBe("希望之火");
+    expect(req.query.type).toBe("部族弓");
+  });
+
+  it("handles live-trade CN unique base resolution and unknown unique base safely", () => {
+    const trade = useTradeData();
+    const tradeSet = trade.tradeItemData.value as unknown as Set<string>;
+    const origHas = tradeSet.has.bind(tradeSet);
+    vi.spyOn(tradeSet, "has").mockImplementation(
+      (v: string) => v === "临时新传奇 咆哮长杖" || origHas(v),
+    );
+
+    const resolved = TRADE_ITEM_BY_REF({
+      name: "临时新传奇",
+      baseType: "咆哮长杖",
+      rarity: ItemRarity.Unique,
+      category: ItemCategory.Staff,
+    });
+    expect(resolved).toBeDefined();
+    expect(resolved![0].unique?.base).toBe("Roaring Staff");
+
+    const fallbackUnique = createVirtualItem({
+      rarity: ItemRarity.Unique,
+      category: ItemCategory.Staff,
+      info: {
+        name: "未知新传奇",
+        refName: "未知新传奇",
+        namespace: "UNIQUE",
+        icon: "%NOT_FOUND%",
+        tags: [],
+        w: 1,
+        h: 4,
+        unique: { base: "未知新底材" },
+      },
+      rawText: "",
+    });
+    const filters = createFilters(fallbackUnique, {
+      league: "瓦尔克拉斯征服者",
+      collapseListings: "api",
+      activateStockFilter: false,
+      exact: true,
+      useEn: false,
+      currency: null,
+      listingType: "securable",
+    });
+    expect(filters.searchExact.baseTypeTrade).toBe("未知新底材");
   });
 });
