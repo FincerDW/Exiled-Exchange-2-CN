@@ -502,7 +502,7 @@
 {"name":"点燃 I","refName":"Ignite I","namespace":"GEM","icon":"https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9JZ25pdGlvblN1cHBvcnRHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/ff097cc42f/IgnitionSupportGem.png","tags":[],"craftable":{"category":"Support Skill Gem"},"w":1,"h":1,"gem":{"awakened":false,"transfigured":false}}
 {"name":"点燃 II","refName":"Ignite II","namespace":"GEM","icon":"https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9JZ25pdGlvblN1cHBvcnRHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/ff097cc42f/IgnitionSupportGem.png","tags":[],"craftable":{"category":"Support Skill Gem"},"w":1,"h":1,"gem":{"awakened":false,"transfigured":false}}
 {"name":"点燃 III","refName":"Ignite III","namespace":"GEM","icon":"https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9JZ25pdGlvblN1cHBvcnRHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/ff097cc42f/IgnitionSupportGem.png","tags":[],"craftable":{"category":"Support Skill Gem"},"w":1,"h":1,"gem":{"awakened":false,"transfigured":false}}
-{"name":"末日将至","refName":"Imminent Doom","namespace":"GEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Support Skill Gem"},"w":1,"h":1,"gem":{"awakened":false,"transfigured":false}}
+{"name":"末日迫近","refName":"Imminent Doom","namespace":"GEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Support Skill Gem"},"w":1,"h":1,"gem":{"awakened":false,"transfigured":false}}
 {"name":"焚祭","refName":"Immolate","namespace":"GEM","icon":"https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9JbW1vbGF0aW9uU3VwcG9ydEdlbSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/e41905ef0f/ImmolationSupportGem.png","tags":[],"craftable":{"category":"Support Skill Gem"},"w":1,"h":1,"gem":{"awakened":false,"transfigured":false}}
 {"name":"冲击震波","refName":"Impact Shockwave","namespace":"GEM","icon":"https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9JbXBhY3RTaG9ja3dhdmVTdXBwb3J0R2VtIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/5b3ad088c3/ImpactShockwaveSupportGem.png","tags":[],"craftable":{"category":"Support Skill Gem"},"w":1,"h":1,"gem":{"awakened":false,"transfigured":false}}
 {"name":"穿刺","refName":"Impale","namespace":"GEM","icon":"https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9JbXBhbGVTdXBwb3J0R2VtIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/85abf5d762/ImpaleSupportGem.png","tags":[],"craftable":{"category":"Support Skill Gem"},"w":1,"h":1,"gem":{"awakened":false,"transfigured":false}}
@@ -2181,7 +2181,7 @@
 {"name":"永霜法杖","refName":"Permafrost Staff","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Staff"},"w":1,"h":4}
 {"name":"请愿碎片","refName":"Petition Splinter","namespace":"ITEM","icon":"https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvUml0dWFsL05ld1JpdHVhbFNwbGludGVyIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/e88f32bf38/NewRitualSplinter.png","tags":[],"tradeTag":"petition-splinter","craftable":{"category":"Currency"},"w":1,"h":1}
 {"name":"方阵塔盾","refName":"Phalanx Tower Shield","namespace":"ITEM","icon":"%NOT_FOUND%","tags":["str_armour","str_shield","oriath_basetype"],"craftable":{"category":"Shield"},"w":2,"h":4,"armour":{"ar":[171,171]}}
-{"name":"幻影短剑","refName":"Phantom Kris","namespace":"ITEM","icon":"%NOT_FOUND%","tags":["karui_basetype"],"craftable":{"category":"Dagger"},"w":1,"h":3}
+{"name":"幻影匕首","refName":"Phantom Kris","namespace":"ITEM","icon":"%NOT_FOUND%","tags":["karui_basetype"],"craftable":{"category":"Dagger"},"w":1,"h":3}
 {"name":"穿刺战弩","refName":"Piercing Crossbow","namespace":"ITEM","icon":"https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Dcm9zc2Jvd3MvMkhDcm9zc2JvdzEwIiwidyI6MiwiaCI6NCwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/a5bf71456e/2HCrossbow10.png","tags":["karui_basetype"],"craftable":{"category":"Crossbow"},"w":2,"h":4}
 {"name":"朝圣者长衣","refName":"Pilgrim Vestments","namespace":"ITEM","icon":"https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9CYXNldHlwZXMvQm9keUludFN0cjAxIiwidyI6MiwiaCI6Mywic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/c4d1d74285/BodyIntStr01.png","tags":["str_int_armour","ezomyte_basetype"],"craftable":{"category":"Body Armour"},"w":2,"h":3,"armour":{"ar":[25,25],"es":[16,16]}}
 {"name":"虔信护腿","refName":"Pious Leggings","namespace":"ITEM","icon":"%NOT_FOUND%","tags":["str_int_armour","thebeast_basetype"],"craftable":{"category":"Boots"},"w":2,"h":2,"armour":{"ar":[126,126],"es":[35,35]}}
@@ -4534,6 +4534,7 @@
 {"namespace":"UNIQUE","unique":{"base":"Wayfarer Jacket"},"icon":"%NOT_FOUND%","tags":["dex_int_armour","maraketh_basetype"],"w":2,"h":3}
 {"namespace":"UNIQUE","unique":{"base":"Runemastered Wayfarer Jacket"},"icon":"%NOT_FOUND%","tags":["dex_int_armour","maraketh_basetype","runeforged"],"w":2,"h":3}
 {"name":"符文华丽外套","refName":"Runeforged Adorned Coat","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Body Armour"},"w":2,"h":3}
+{"name":"符文师匠磨难外衣","refName":"Runemastered Torment Jacket","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Body Armour"},"w":2,"h":3}
 {"name":"符文刺客束衣","refName":"Runeforged Assassin Garb","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Body Armour"},"w":2,"h":3}
 {"name":"符文厚重护甲","refName":"Runeforged Overclad Armour","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Body Armour"},"w":2,"h":3}
 {"name":"符文阵列轻盾","refName":"Runeforged Array Buckler","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Buckler"},"w":2,"h":2}
@@ -4543,9 +4544,12 @@
 {"name":"幽蓝毒舌之遗产","refName":"Legacy of Bluetongue","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"SoulCore"},"w":1,"h":1}
 {"name":"厄维格之杖之遗产","refName":"Legacy of Ervig's Cane","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"SoulCore"},"w":1,"h":1}
 {"name":"翠绿獠牙之遗产","refName":"Legacy of Greentusk","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"SoulCore"},"w":1,"h":1}
+{"name":"塞丝克的汤匙之遗产","refName":"Legacy of Seske's Spoon","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"SoulCore"},"w":1,"h":1}
 {"name":"贫血药剂","refName":"Anemic Flask","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Flask"},"w":1,"h":2}
 {"name":"黄沙与死亡","refName":"Sand and Death","namespace":"GEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Support Skill Gem"},"w":1,"h":1,"gem":{"awakened":false,"transfigured":false}}
 {"name":"火焰抑制器","refName":"Fire Inhibitor","namespace":"GEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Support Skill Gem"},"w":1,"h":1,"gem":{"awakened":false,"transfigured":false}}
+{"name":"闪电抑制器","refName":"Lightning Inhibitor","namespace":"GEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Support Skill Gem"},"w":1,"h":1,"gem":{"awakened":false,"transfigured":false}}
+{"name":"幻影短剑","refName":"幻影短剑","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"w":1,"h":1}
 {"name":"翼形匕首","refName":"Winged Dagger","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Dagger"},"w":1,"h":3}
 {"name":"贪欲之刃","refName":"Covetous Blade","namespace":"ITEM","icon":"%NOT_FOUND%","tags":[],"craftable":{"category":"Two Hand Sword"},"w":2,"h":4}
 {"name":"熔火信条","refName":"Molten Tenet","namespace":"UNIQUE","unique":{"base":"Plate Belt"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":1}
@@ -4562,6 +4566,7 @@
 {"name":"刺骨狂风","refName":"The Biting Gale","namespace":"UNIQUE","unique":{"base":"Runemastered Full Plate"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
 {"name":"娜奥玛之誓","refName":"Vow of Naoma","namespace":"UNIQUE","unique":{"base":"Wayfarer Jacket"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
 {"name":"娜奥玛之誓","refName":"Vow of Naoma","namespace":"UNIQUE","unique":{"base":"Runemastered Wayfarer Jacket"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
+{"name":"泽佛伊的毛披肩","refName":"Zerphi's Serape","namespace":"UNIQUE","unique":{"base":"Runemastered Torment Jacket"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
 {"name":"血色摇篮","refName":"Cradle of Blood","namespace":"UNIQUE","unique":{"base":"Anemic Flask"},"icon":"%NOT_FOUND%","tags":[],"w":1,"h":2}
 {"name":"贝尔蒙德之厄","refName":"Belmund's Bane","namespace":"UNIQUE","unique":{"base":"Winged Dagger"},"icon":"%NOT_FOUND%","tags":[],"w":1,"h":3}
 {"name":"未完成","refName":"INCOMPLETE","namespace":"UNIQUE","unique":{"base":"Iron Flail"},"icon":"%NOT_FOUND%","tags":[],"w":2,"h":3}
