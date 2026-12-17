@@ -225,6 +225,7 @@ export default {
   FRACTURED_ITEM: ${escapeJsStr(cs("ItemPopupFracturedItem"))},
   SANCTIFIED: ${escapeJsStr(cs("ItemPopupSanctified"))},
   HYPHEN: '-',
+  WAYSTONE_MONSTER_LEVEL: ${escapeJsStr(cs("RitualStoneLevel", "怪物等级"))},
   WAYSTONE_REVIVES: ${escapeJsStr(`${cs("NumberOfPortalsPerWaystone")}: `)},
   WAYSTONE_PACK_SIZE: ${escapeJsStr(`${cs("ItemDisplayMapPack", "怪物群规模")}: `)},
   WAYSTONE_MAGIC_MONSTERS: ${escapeJsStr(`${cs("ItemDisplayMapMagicMonsterQuantityBonus")}: `)},

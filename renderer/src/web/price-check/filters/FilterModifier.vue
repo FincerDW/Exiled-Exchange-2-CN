@@ -670,6 +670,11 @@ export default defineComponent({
   border-color: #70685a;
   color: #f0e8d8;
 }
+.scope-not {
+  background-color: #141210;
+  border-color: #a8551f;
+  color: #fb923c;
+}
 
 .scopeDropdown {
   position: absolute;

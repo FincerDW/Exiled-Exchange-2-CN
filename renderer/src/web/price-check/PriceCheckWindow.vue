@@ -242,6 +242,7 @@ export default defineComponent({
         defaultCurrency: null,
         listingType: "securable",
         savedAugments: {},
+        showItemCheck: true,
       };
     },
   } satisfies WidgetSpec,

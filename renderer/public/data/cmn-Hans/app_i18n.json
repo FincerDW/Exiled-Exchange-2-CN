@@ -187,7 +187,10 @@
     "armour_buckler": "轻盾",
     "weapon_talisman": "魔符",
     "map_tablet": "石板",
-    "armour_focus": "法器"
+    "armour_focus": "法器",
+    "armour_towershield": "塔盾",
+    "armour_crestshield": "纹章盾",
+    "armour_targe": "圆盾"
   },
   "filters": {
     "selected_some": "已选：{0}/{1} 条词缀",
@@ -214,6 +217,7 @@
     "hide_low_ilvl": "物品等级较低，无法洗出全部高阶词缀",
     "hide_not_max_level": "非满级技能通常溢价有限",
     "hide_revives": "仅在关注挑战次数时勾选",
+    "hide_not_cannon": "该物品不是塔尔坦加农炮",
     "hybrid_note": "由于复合词缀存在，等阶显示可能与单一词缀略有偏差",
     "tag_implicit": "基底",
     "tag_fractured": "破碎",
@@ -241,6 +245,7 @@
     "tag_desecrated": "亵渎",
     "tag_skill": "技能",
     "tag_mutated": "变异",
+    "tag_not": "排除",
     "selected_open_runes": "已选：{0}/{1} 空槽",
     "selected_full_runes": "满符文",
     "empty_rune_socket": "空符文插槽",
@@ -267,6 +272,7 @@
     "scope_skill": "技能",
     "scope_property": "属性",
     "scope_any": "任意",
+    "scope_not": "排除",
     "scope_native": "原生",
     "scope_switch_tip": "点击切换词缀查价作用域（如外延 / 亵渎 / 破碎 / 任意）",
     "prefix_short": "前缀",
@@ -512,7 +518,8 @@
     "show_volume": "显示每小时通货交易量：",
     "warn_advanced": "高级选项，如无异常无需修改",
     "initial_delay": "按下查价热键后的剪贴板读取延迟",
-    "saved_augments": "已保存的符文（点击 X 移除）"
+    "saved_augments": "已保存的符文（点击 X 移除）",
+    "show_item_check_links": "在查价窗口底部显示物品外部链接"
   },
   "poe2_new": {
     "beta_warning": "PoE2 国服全功能适配测试中。",

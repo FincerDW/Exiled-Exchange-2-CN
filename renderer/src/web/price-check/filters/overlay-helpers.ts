@@ -16,7 +16,8 @@ export type ModTagTone =
   | "corrupted"
   | "skill"
   | "property"
-  | "any";
+  | "any"
+  | "not";
 
 export interface ActiveModTag {
   key: ModTagTone;
@@ -123,6 +124,8 @@ function tagToTone(tag: FilterTag): ModTagTone {
       return "skill";
     case FilterTag.Property:
       return "property";
+    case FilterTag.Not:
+      return "not";
     default:
       return "explicit";
   }
@@ -159,6 +162,8 @@ export function getModScopeOptions(filter: StatFilter): ModScopeOption[] {
     filter.tag === FilterTag.Property ||
     filter.tag === FilterTag.Pseudo ||
     filter.tag === FilterTag.Skill ||
+    filter.tag === FilterTag.Not ||
+    filter.not ||
     filter.oils != null ||
     (filter.tradeId[0] != null &&
       (INTERNAL_TRADE_IDS as readonly string[]).includes(filter.tradeId[0]))

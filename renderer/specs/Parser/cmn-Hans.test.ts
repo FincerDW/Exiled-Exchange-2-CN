@@ -8,6 +8,11 @@ import { createFilters } from "@/web/price-check/filters/create-item-filters";
 import { createTradeRequest } from "@/web/price-check/trade/pathofexile-trade";
 import { createVirtualItem } from "@/parser/ParsedItem";
 import { useTradeData } from "@/web/background/TradeData";
+import { FilterTag } from "@/web/price-check/filters/interfaces";
+import {
+  getActiveModTag,
+  getModScopeOptions,
+} from "@/web/price-check/filters/overlay-helpers";
 
 const CN_HEADHUNTER = `物品类别: 腰带
 稀有度: 传奇
@@ -451,5 +456,157 @@ describe("Simplified Chinese (cmn-Hans) real client parsing & trade requests", (
       listingType: "securable",
     });
     expect(filters.searchExact.baseTypeTrade).toBe("未知新底材");
+  });
+
+  it("parses PoE2 1.0 CN Waystone Monster Level and adds 8-mod filter", () => {
+    const CN_8MOD_WAYSTONE = `物品类别: 引路石
+稀有度: 稀有
+扭曲之路
+引路石（ 14 阶）
+--------
+怪物等级: 78
+复活次数: 1 (augmented)
+物品稀有度: +52% (augmented)
+怪物群规模: +18% (augmented)
+怪物稀有度: +23% (augmented)
+引路石掉落几率: +95% (augmented)
+--------
+物品等级: 82
+--------
+{ 前缀属性 "强韧" (等阶：1) }
+怪物生命总增 20 (20-25)%
+{ 前缀属性 "迅捷" (等阶：1) }
+怪物的攻击，施法，移动速度提高 12 (10-15)%
+{ 前缀属性 "亵渎" (等阶：1) }
+怪物造成等同于 17 (15-19)% 伤害的额外混沌伤害
+{ 前缀属性 "痛苦" (等阶：1) }
+怪物伤害提高 28 (26-30)%
+{ 后缀属性 "棱光" (等阶：1) }
++31 (30-34)% 怪物的元素抗性
+{ 后缀属性 "侵蚀" (等阶：1) }
+玩家周期性受到元素要害诅咒 — 数值不可调整
+{ 后缀属性 "护咒" (等阶：1) }
+怪物受到的诅咒效果总增 -40 (50-40)%
+{ 后缀属性 "分裂" (等阶：2) }
+怪物可以发射 2 个额外投射物
+--------
+可在地图装置中使用，可使你能进入一张地图。引路石只能被使用一次。`;
+
+    const res = parseClipboard(CN_8MOD_WAYSTONE);
+    expect(res.isOk()).toBe(true);
+    const item = res._unsafeUnwrap();
+
+    expect(item.category).toBe(ItemCategory.Map);
+    expect(item.mapTier).toBe(14);
+    expect(item.mapRevives).toBe(1);
+    expect(item.mapItemRarity).toBe(52);
+    expect(item.mapPackSize).toBe(18);
+    expect(item.mapMonsterRarity).toBe(23);
+    expect(item.mapDropChance).toBe(95);
+
+    const presets = createPresets(item, {
+      league: "瓦尔克拉斯征服者",
+      collapseListings: "api",
+      activateStockFilter: false,
+      searchStatRange: 10,
+      useEn: false,
+      currency: null,
+      listingType: "securable",
+      defaultAllSelected: false,
+    });
+    const modCountFilter = presets.presets[0].stats.find(
+      (s) => s.statRef === "# Modifiers",
+    );
+    expect(modCountFilter).toBeDefined();
+    expect(modCountFilter!.disabled).toBe(false);
+    expect(modCountFilter!.roll?.value).toBe(8);
+  });
+
+  it("maps CN Targe shield category to armour.shield for Tencent trade2 API", () => {
+    const CN_RARE_TARGE = `物品类别: 圆盾
+稀有度: 稀有
+赤金 壁垒
+金辉圆盾
+--------
+格挡几率: 25%
+护甲: 90
+闪避值: 90
+--------
+物品等级: 80
+--------
+{ 前缀属性 }
++65 生命上限`;
+
+    const res = parseClipboard(CN_RARE_TARGE);
+    expect(res.isOk()).toBe(true);
+    const item = res._unsafeUnwrap();
+    expect(item.category).toBe(ItemCategory.Targe);
+
+    const presets = createPresets(item, {
+      league: "瓦尔克拉斯征服者",
+      collapseListings: "api",
+      activateStockFilter: false,
+      searchStatRange: 10,
+      useEn: false,
+      currency: null,
+      listingType: "securable",
+      defaultAllSelected: false,
+    });
+    const req = createTradeRequest(
+      presets.presets[0].filters,
+      presets.presets[0].stats,
+      item,
+    );
+    expect(req.query.filters.type_filters?.filters?.category?.option).toBe(
+      "armour.shield",
+    );
+  });
+
+  it("builds NOT cannon filter and renders static not scope badge on CN crossbow", () => {
+    const CN_RARE_CROSSBOW = `物品类别: 战弩
+稀有度: 稀有
+怒火 破甲
+合金战弩
+--------
+物理伤害: 40-80
+暴击率: 5.00%
+每秒攻击次数: 1.60
+装填时间: 0.80 秒
+--------
+物品等级: 80
+--------
+{ 前缀属性 }
+物理伤害提高 85%`;
+
+    const res = parseClipboard(CN_RARE_CROSSBOW);
+    expect(res.isOk()).toBe(true);
+    const item = res._unsafeUnwrap();
+    expect(item.category).toBe(ItemCategory.Crossbow);
+
+    const presets = createPresets(item, {
+      league: "瓦尔克拉斯征服者",
+      collapseListings: "api",
+      activateStockFilter: false,
+      searchStatRange: 10,
+      useEn: false,
+      currency: null,
+      listingType: "securable",
+      defaultAllSelected: false,
+    });
+    const notFilter = presets.presets[0].stats.find((s) => s.not);
+    expect(notFilter).toBeDefined();
+    expect(notFilter!.tag).toBe(FilterTag.Not);
+    expect(getActiveModTag(notFilter!).tone).toBe("not");
+    expect(getActiveModTag(notFilter!).labelKey).toBe("filters.scope_not");
+    expect(getModScopeOptions(notFilter!)).toEqual([]);
+
+    const req = createTradeRequest(
+      presets.presets[0].filters,
+      presets.presets[0].stats,
+      item,
+    );
+    const notGroup = req.query.stats.find((g) => g.type === "not");
+    expect(notGroup).toBeDefined();
+    expect(notGroup!.filters[0].id).toBe("implicit.stat_3663551379");
   });
 });

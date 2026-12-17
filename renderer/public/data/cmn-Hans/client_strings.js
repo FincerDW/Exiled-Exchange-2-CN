@@ -89,6 +89,7 @@ export default {
   FRACTURED_ITEM: '分裂之物',
   SANCTIFIED: '圣化物品',
   HYPHEN: '-',
+  WAYSTONE_MONSTER_LEVEL: '怪物等级',
   WAYSTONE_REVIVES: '复活次数: ',
   WAYSTONE_PACK_SIZE: '怪物群规模: ',
   WAYSTONE_MAGIC_MONSTERS: '魔法怪物: ',

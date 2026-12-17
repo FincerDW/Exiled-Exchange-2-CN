@@ -178,7 +178,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 36,
+  configVersion: 37,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -718,6 +718,16 @@ function upgradeConfig(_config: Config): Config {
     itemCheck.filterBladeKey = null;
 
     config.configVersion = 36;
+  }
+
+  if (config.configVersion < 37) {
+    // NOTE: v0.16.8? || poe1.0.0 (pre-release)
+    const itemCheck = config.widgets.find(
+      (w) => w.wmType === "price-check",
+    ) as widget.PriceCheckWidget;
+    itemCheck.showItemCheck = true;
+
+    config.configVersion = 37;
   }
 
   // Clean up legacy prototype keys if present in user's config.json
